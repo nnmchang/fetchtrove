@@ -114,6 +114,8 @@ test('管理者はプラグイン画面で既定の保存先を変更でき、�
   await page.goto('/admin/plugins')
   const card = page.getByTestId('default-folder-template')
   const input = card.getByLabel('既定の保存先')
+  const open = () => card.getByRole('button', { name: '変更' }).click()
+  await open()
   await expect(input).toHaveValue('<domain>/{author}')
   await expect(card.getByRole('button', { name: '初期値に戻す' })).toBeDisabled()
 
@@ -126,10 +128,12 @@ test('管理者はプラグイン画面で既定の保存先を変更でき、�
   await expect(page.getByTestId('default-folder-template').getByText('保存しました')).toBeVisible()
   await screenshot(page.locator('main'), 'default-folder-template.png')
   await page.reload()
+  await open()
   await expect(input).toHaveValue('{kind}/<domain>/{author}')
 
   await card.getByRole('button', { name: '初期値に戻す' }).click()
   await expect(input).toHaveValue('<domain>/{author}')
   await page.reload()
+  await open()
   await expect(input).toHaveValue('<domain>/{author}')
 })
