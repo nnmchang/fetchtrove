@@ -15,8 +15,9 @@
 //!
 //! # 自動導入
 //!
-//! GitHub Releasesから、実行中のOS/CPU向けの配布物と、同じリリースの
-//! チェックサムファイルを取得し、SHA-256が一致した場合だけ配置する。配置前に
+//! 実行中のOS/CPU向けの配布物([`assets_for`])と、同じリリースのチェックサム
+//! ファイルを取得し、SHA-256が一致した場合だけ配置する。配布元はGitHub Releases
+//! (macOS向けのffmpegだけはmartin-riedl.de)。配置前に
 //! 実際に起動してバージョンを取得できることも確認する(C標準ライブラリの
 //! 不一致などで動かない配布物を置いてしまわないため)。通信はすべて
 //! [`Fetcher`]を通すため、画面で設定したプロキシも効く。
@@ -248,21 +249,32 @@ fn parse_version(tool: Tool, output: &str) -> Option<String> {
 /// 配布物の形式。
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum AssetKind {
-    /// そのまま実行ファイル。
-    Binary,
+    /// そのまま実行ファイル(配置するときの名前。拡張子を除く)。
+    Binary(&'static str),
     /// `.tar.xz`の中の`bin/`に実行ファイルがある(ffmpegのLinux向け)。
     TarXz,
     /// `.zip`の中の`bin/`に実行ファイルがある(ffmpegのWindows向け)。
     Zip,
+    /// `.zip`の中に、この名前の実行ファイルが1つある(ffmpegのmacOS向け)。
+    SingleZip(&'static str),
+}
+
+/// 配布物のSHA-256の期待値の得かた。
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Checksum {
+    /// 同じリリースのチェックサムファイル(`<sha256>  <ファイル名>`の行が並ぶ)のURL。
+    File(String),
+    /// 配布物のURLの転送先(版ごとのURL)に`.sha256`を付けたURL。最新版のURL自体には
+    /// チェックサムが無い配布元向け。
+    BesideRedirectTarget,
 }
 
 /// 導入する配布物1つ分。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Asset {
     pub url: String,
-    /// 同じリリースのチェックサムファイル(`<sha256>  <ファイル名>`の行が並ぶ)。
-    pub checksums_url: String,
-    /// チェックサムファイル内での配布物の名前。
+    pub checksum: Checksum,
+    /// 配布物の名前(チェックサムファイル内での名前でもある)。
     pub file_name: String,
     kind: AssetKind,
 }
@@ -270,20 +282,64 @@ pub struct Asset {
 const YT_DLP_RELEASE: &str = "https://github.com/yt-dlp/yt-dlp/releases/latest/download";
 const FFMPEG_RELEASE: &str = "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download";
 
-/// `os`/`arch`(`std::env::consts`の値)向けの配布物。自動導入に対応していない
-/// 組み合わせでは`None`(環境変数でパスを指定してもらう)。
-pub fn asset_for(tool: Tool, os: &str, arch: &str) -> Option<Asset> {
+/// macOS向けのffmpeg。上の配布元にはmacOS向けが無いため、別の配布元を使う。
+/// 最新リリースへの固定のURLで、版ごとのURLへ転送される。
+const FFMPEG_MACOS_RELEASE: &str = "https://ffmpeg.martin-riedl.de/redirect/latest/macos";
+
+/// macOS向けのffmpegとffprobe(1つずつ別の`.zip`で配布されている)。
+fn macos_ffmpeg_assets(arch: &str) -> Option<Vec<Asset>> {
+    let arch = match arch {
+        "aarch64" => "arm64",
+        "x86_64" => "amd64",
+        _ => return None,
+    };
+    let assets = ["ffmpeg", "ffprobe"].map(|name| Asset {
+        url: format!("{FFMPEG_MACOS_RELEASE}/{arch}/release/{name}.zip"),
+        checksum: Checksum::BesideRedirectTarget,
+        file_name: format!("{name}.zip"),
+        kind: AssetKind::SingleZip(name),
+    });
+    Some(assets.into())
+}
+
+/// `os`/`arch`(`std::env::consts`の値)向けの配布物。全部を導入してはじめて
+/// `tool`の実行ファイルが揃う。自動導入に対応していない組み合わせでは`None`
+/// (環境変数でパスを指定してもらう)。
+pub fn assets_for(tool: Tool, os: &str, arch: &str) -> Option<Vec<Asset>> {
+    if (tool, os) == (Tool::Ffmpeg, "macos") {
+        return macos_ffmpeg_assets(arch);
+    }
     let (base, checksums, file_name, kind) = match (tool, os, arch) {
-        (Tool::YtDlp, "linux", "x86_64") => (YT_DLP_RELEASE, "SHA2-256SUMS", "yt-dlp_linux", AssetKind::Binary),
+        (Tool::YtDlp, "linux", "x86_64") => (
+            YT_DLP_RELEASE,
+            "SHA2-256SUMS",
+            "yt-dlp_linux",
+            AssetKind::Binary("yt-dlp"),
+        ),
         (Tool::YtDlp, "linux", "aarch64") => (
             YT_DLP_RELEASE,
             "SHA2-256SUMS",
             "yt-dlp_linux_aarch64",
-            AssetKind::Binary,
+            AssetKind::Binary("yt-dlp"),
         ),
-        (Tool::YtDlp, "windows", "x86_64") => (YT_DLP_RELEASE, "SHA2-256SUMS", "yt-dlp.exe", AssetKind::Binary),
-        (Tool::YtDlp, "windows", "aarch64") => (YT_DLP_RELEASE, "SHA2-256SUMS", "yt-dlp_arm64.exe", AssetKind::Binary),
-        (Tool::YtDlp, "macos", _) => (YT_DLP_RELEASE, "SHA2-256SUMS", "yt-dlp_macos", AssetKind::Binary),
+        (Tool::YtDlp, "windows", "x86_64") => (
+            YT_DLP_RELEASE,
+            "SHA2-256SUMS",
+            "yt-dlp.exe",
+            AssetKind::Binary("yt-dlp"),
+        ),
+        (Tool::YtDlp, "windows", "aarch64") => (
+            YT_DLP_RELEASE,
+            "SHA2-256SUMS",
+            "yt-dlp_arm64.exe",
+            AssetKind::Binary("yt-dlp"),
+        ),
+        (Tool::YtDlp, "macos", _) => (
+            YT_DLP_RELEASE,
+            "SHA2-256SUMS",
+            "yt-dlp_macos",
+            AssetKind::Binary("yt-dlp"),
+        ),
         (Tool::Ffmpeg, "linux", "x86_64") => (
             FFMPEG_RELEASE,
             "checksums.sha256",
@@ -310,17 +366,17 @@ pub fn asset_for(tool: Tool, os: &str, arch: &str) -> Option<Asset> {
         ),
         _ => return None,
     };
-    Some(Asset {
+    Some(vec![Asset {
         url: format!("{base}/{file_name}"),
-        checksums_url: format!("{base}/{checksums}"),
+        checksum: Checksum::File(format!("{base}/{checksums}")),
         file_name: file_name.to_string(),
         kind,
-    })
+    }])
 }
 
-/// 実行中の環境向けの配布物([`asset_for`])。
-pub fn current_asset(tool: Tool) -> Option<Asset> {
-    asset_for(tool, std::env::consts::OS, std::env::consts::ARCH)
+/// 実行中の環境向けの配布物([`assets_for`])。
+pub fn current_assets(tool: Tool) -> Option<Vec<Asset>> {
+    assets_for(tool, std::env::consts::OS, std::env::consts::ARCH)
 }
 
 /// 自動導入の進み具合。
@@ -332,7 +388,7 @@ pub enum InstallProgress {
     Downloading { done: u64, total: Option<u64> },
 }
 
-/// `tool`を`tools_dir`へ導入する(導入済みなら最新版で置き換える)。
+/// `tool`を、`assets`の配布物から`tools_dir`へ導入する(導入済みなら置き換える)。
 ///
 /// 途中で失敗・中断した場合、既存の導入物はそのまま残る(新しい実行ファイルは
 /// 検証が済んでから、名前の変更で差し替える)。
@@ -340,52 +396,17 @@ pub fn install(
     fetcher: &Fetcher,
     tools_dir: &Path,
     tool: Tool,
-    asset: &Asset,
+    assets: &[Asset],
     cancel: &dyn Fn() -> bool,
     on_progress: &dyn Fn(InstallProgress),
 ) -> anyhow::Result<String> {
     std::fs::create_dir_all(tools_dir)
         .with_context(|| format!("ツール用のフォルダを作れません: {}", tools_dir.display()))?;
 
-    on_progress(InstallProgress::Step("チェックサムを取得中".into()));
-    let checksums = fetcher.get_bytes(&asset.checksums_url, cancel)?;
-    let expected = parse_checksums(&String::from_utf8_lossy(&checksums), &asset.file_name)
-        .with_context(|| format!("チェックサムファイルに{}が見つかりません", asset.file_name))?;
-
-    let done = std::sync::atomic::AtomicU64::new(0);
-    let downloaded = fetcher.download_to_file(&asset.url, Some(tools_dir), cancel, &|n, total| {
-        let done = done.fetch_add(n, std::sync::atomic::Ordering::Relaxed) + n;
-        on_progress(InstallProgress::Downloading { done, total });
-    })?;
-
-    on_progress(InstallProgress::Step("チェックサムを検証中".into()));
-    let actual = sha256_file(&downloaded)?;
-    if !actual.eq_ignore_ascii_case(&expected) {
-        bail!(
-            "ダウンロードした{}のチェックサムが一致しません(期待値 {expected}、実際 {actual})",
-            asset.file_name
-        );
-    }
-
-    // 新しい実行ファイルを一時ファイルとして`tools_dir`に用意する(名前 → 一時ファイル)。
-    let mut staged: Vec<(&str, tempfile::TempPath)> = Vec::new();
-    match asset.kind {
-        AssetKind::Binary => staged.push((tool.binaries()[0], downloaded)),
-        AssetKind::TarXz => {
-            on_progress(InstallProgress::Step("展開中".into()));
-            let tar = tempfile::NamedTempFile::new_in(tools_dir)?;
-            let mut tar_file = tar.reopen()?;
-            lzma_rs::xz_decompress(&mut BufReader::new(std::fs::File::open(&downloaded)?), &mut tar_file)
-                .map_err(|e| anyhow::anyhow!("{}を展開できません: {e:?}", asset.file_name))?;
-            drop(downloaded);
-            tar_file.rewind()?;
-            staged = extract_binaries_from_tar(tar_file, tool, tools_dir)?;
-        }
-        AssetKind::Zip => {
-            on_progress(InstallProgress::Step("展開中".into()));
-            let zip = std::fs::File::open(&downloaded)?;
-            staged = extract_binaries_from_zip(zip, tool, tools_dir)?;
-        }
+    // 全部の検証が済むまで何も配置しない(ffmpegだけ新しくなる、等を防ぐ)。
+    let mut staged = Vec::new();
+    for asset in assets {
+        staged.extend(fetch_binaries(fetcher, tools_dir, tool, asset, cancel, on_progress)?);
     }
     for (name, _) in &staged {
         if !tool.binaries().contains(name) {
@@ -398,7 +419,7 @@ pub fn install(
         .filter(|name| !staged.iter().any(|(n, _)| n == *name))
         .collect();
     if !missing.is_empty() {
-        bail!("{}に{missing:?}が含まれていません", asset.file_name);
+        bail!("{}の配布物に{missing:?}が含まれていません", tool.id());
     }
 
     on_progress(InstallProgress::Step("起動を確認中".into()));
@@ -418,6 +439,72 @@ pub fn install(
             .map_err(|e| anyhow::anyhow!("{}を配置できません: {}", dest.display(), e.error))?;
     }
     Ok(version)
+}
+
+/// 配布物1つを取得・検証し、中の実行ファイルを`tools_dir`の一時ファイルとして
+/// 用意する(名前 → 一時ファイル)。
+fn fetch_binaries(
+    fetcher: &Fetcher,
+    tools_dir: &Path,
+    tool: Tool,
+    asset: &Asset,
+    cancel: &dyn Fn() -> bool,
+    on_progress: &dyn Fn(InstallProgress),
+) -> anyhow::Result<Vec<(&'static str, tempfile::TempPath)>> {
+    on_progress(InstallProgress::Step("チェックサムを取得中".into()));
+    let (url, checksums_url) = match &asset.checksum {
+        Checksum::File(checksums_url) => (asset.url.clone(), checksums_url.clone()),
+        // 途中で新しい版が出ても食い違わないよう、配布物も転送先から取得する。
+        Checksum::BesideRedirectTarget => {
+            let url = fetcher.resolve_redirects(&asset.url, cancel)?;
+            let checksums_url = format!("{url}.sha256");
+            (url, checksums_url)
+        }
+    };
+    let checksums = fetcher.get_bytes(&checksums_url, cancel)?;
+    let expected = parse_checksums(&String::from_utf8_lossy(&checksums), &asset.file_name)
+        .with_context(|| format!("チェックサムファイルに{}が見つかりません", asset.file_name))?;
+
+    let done = std::sync::atomic::AtomicU64::new(0);
+    let downloaded = fetcher.download_to_file(&url, Some(tools_dir), cancel, &|n, total| {
+        let done = done.fetch_add(n, std::sync::atomic::Ordering::Relaxed) + n;
+        on_progress(InstallProgress::Downloading { done, total });
+    })?;
+
+    on_progress(InstallProgress::Step("チェックサムを検証中".into()));
+    let actual = sha256_file(&downloaded)?;
+    if !actual.eq_ignore_ascii_case(&expected) {
+        bail!(
+            "ダウンロードした{}のチェックサムが一致しません(期待値 {expected}、実際 {actual})",
+            asset.file_name
+        );
+    }
+
+    match asset.kind {
+        AssetKind::Binary(name) => Ok(vec![(name, downloaded)]),
+        AssetKind::TarXz => {
+            on_progress(InstallProgress::Step("展開中".into()));
+            let tar = tempfile::NamedTempFile::new_in(tools_dir)?;
+            let mut tar_file = tar.reopen()?;
+            lzma_rs::xz_decompress(&mut BufReader::new(std::fs::File::open(&downloaded)?), &mut tar_file)
+                .map_err(|e| anyhow::anyhow!("{}を展開できません: {e:?}", asset.file_name))?;
+            drop(downloaded);
+            tar_file.rewind()?;
+            extract_binaries_from_tar(tar_file, tool, tools_dir)
+        }
+        AssetKind::Zip => {
+            on_progress(InstallProgress::Step("展開中".into()));
+            let zip = std::fs::File::open(&downloaded)?;
+            extract_binaries_from_zip(zip, tools_dir, |path| binary_name_in_archive(tool, path))
+        }
+        AssetKind::SingleZip(name) => {
+            on_progress(InstallProgress::Step("展開中".into()));
+            let zip = std::fs::File::open(&downloaded)?;
+            extract_binaries_from_zip(zip, tools_dir, |path| {
+                (path.rsplit('/').next() == Some(name)).then_some(name)
+            })
+        }
+    }
 }
 
 /// `tools_dir`に自動導入した`tool`を削除する(環境変数で指定したものには触れない)。
@@ -495,10 +582,11 @@ fn extract_binaries_from_tar(
     Ok(staged)
 }
 
+/// `binary_name`は、zip内のパスが取り出す実行ファイルならその名前を返す。
 fn extract_binaries_from_zip(
     zip: impl Read + Seek,
-    tool: Tool,
     tools_dir: &Path,
+    binary_name: impl Fn(&str) -> Option<&'static str>,
 ) -> anyhow::Result<Vec<(&'static str, tempfile::TempPath)>> {
     let mut archive = zip::ZipArchive::new(zip)?;
     let mut staged = Vec::new();
@@ -507,8 +595,7 @@ fn extract_binaries_from_zip(
         if !entry.is_file() {
             continue;
         }
-        let path = entry.name().to_string();
-        if let Some(name) = binary_name_in_archive(tool, &path) {
+        if let Some(name) = binary_name(entry.name()) {
             staged.push((name, stage(&mut entry, tools_dir)?));
         }
     }
@@ -551,7 +638,8 @@ mod tests {
         dir
     }
 
-    /// パス → 本文 の表どおりに応答する最小限のHTTPサーバー。
+    /// パス → 本文 の表どおりに応答する最小限のHTTPサーバー。本文が`redirect:`で
+    /// 始まるなら、続きのパスへ転送する。
     #[cfg(unix)]
     fn serve(files: HashMap<String, Vec<u8>>) -> u16 {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -567,6 +655,13 @@ mod tests {
                     let request = String::from_utf8_lossy(&buf[..n]);
                     let path = request.split_whitespace().nth(1).unwrap_or("/").to_string();
                     match files.get(&path) {
+                        Some(body) if body.starts_with(b"redirect:") => {
+                            let to = String::from_utf8_lossy(&body["redirect:".len()..]).into_owned();
+                            let head = format!(
+                                "HTTP/1.1 307 Temporary Redirect\r\nLocation: {to}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                            );
+                            let _ = stream.write_all(head.as_bytes());
+                        }
                         Some(body) => {
                             let head = format!(
                                 "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
@@ -604,33 +699,128 @@ mod tests {
         format!("#!/bin/sh\necho '{output}'\n").into_bytes()
     }
 
+    /// 配布物が1つだけの環境の、その配布物。
+    fn only_asset(tool: Tool, os: &str, arch: &str) -> Asset {
+        let mut assets = assets_for(tool, os, arch).unwrap();
+        assert_eq!(assets.len(), 1);
+        assets.remove(0)
+    }
+
     #[test]
-    fn asset_for_picks_the_platform_specific_release_file() {
-        let linux = asset_for(Tool::YtDlp, "linux", "x86_64").unwrap();
+    fn assets_for_macos_ffmpeg_picks_the_latest_release_for_the_cpu() {
+        for (arch, dir) in [("aarch64", "arm64"), ("x86_64", "amd64")] {
+            let assets = assets_for(Tool::Ffmpeg, "macos", arch).unwrap();
+            assert_eq!(assets.len(), 2);
+            for (asset, name) in assets.iter().zip(["ffmpeg", "ffprobe"]) {
+                assert_eq!(
+                    asset.url,
+                    format!("https://ffmpeg.martin-riedl.de/redirect/latest/macos/{dir}/release/{name}.zip")
+                );
+                assert_eq!(asset.file_name, format!("{name}.zip"));
+                assert_eq!(asset.checksum, Checksum::BesideRedirectTarget);
+                assert_eq!(asset.kind, AssetKind::SingleZip(name));
+            }
+        }
+    }
+
+    /// 実行ファイル1つだけのzip。
+    #[cfg(unix)]
+    fn single_zip(name: &str, body: &[u8]) -> Vec<u8> {
+        let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
+        zip.start_file(name, zip::write::SimpleFileOptions::default()).unwrap();
+        zip.write_all(body).unwrap();
+        zip.finish().unwrap().into_inner()
+    }
+
+    /// macOS向けと同じく、最新版のURLから版ごとのURLへ転送し、その隣に
+    /// チェックサムを置くサーバーと、その配布物。`tampered`の配布物は
+    /// チェックサムが合わない。
+    #[cfg(unix)]
+    fn serve_macos_ffmpeg(tampered: Option<&str>) -> Vec<Asset> {
+        let mut files = HashMap::new();
+        for name in ["ffmpeg", "ffprobe"] {
+            let zip = single_zip(name, &fake_binary(&format!("{name} version 9.1 Copyright")));
+            let hash = if tampered == Some(name) {
+                "0".repeat(64)
+            } else {
+                sha256_hex(&zip)
+            };
+            files.insert(
+                format!("/latest/{name}.zip"),
+                format!("redirect:/download/9.1/{name}.zip").into_bytes(),
+            );
+            files.insert(format!("/download/9.1/{name}.zip"), zip);
+            files.insert(
+                format!("/download/9.1/{name}.zip.sha256"),
+                format!("{hash}  {name}.zip\n").into_bytes(),
+            );
+        }
+        let port = serve(files);
+        ["ffmpeg", "ffprobe"]
+            .into_iter()
+            .map(|name| Asset {
+                url: format!("http://127.0.0.1:{port}/latest/{name}.zip"),
+                checksum: Checksum::BesideRedirectTarget,
+                file_name: format!("{name}.zip"),
+                kind: AssetKind::SingleZip(name),
+            })
+            .collect()
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn install_follows_the_latest_url_and_verifies_against_the_checksum_beside_the_target() {
+        let dir = temp_dir("install-separate");
+        let assets = serve_macos_ffmpeg(None);
+
+        let version = install(&fetcher(), &dir, Tool::Ffmpeg, &assets, &|| false, &|_| {}).unwrap();
+
+        assert_eq!(version, "9.1");
+        for name in ["ffmpeg", "ffprobe"] {
+            assert_eq!(
+                std::fs::read(dir.join(name)).unwrap(),
+                fake_binary(&format!("{name} version 9.1 Copyright"))
+            );
+        }
+        assert_eq!(
+            std::fs::read_dir(&dir).unwrap().count(),
+            2,
+            "一時ファイルが残らないこと"
+        );
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn install_places_nothing_when_one_of_the_separate_files_is_tampered() {
+        let dir = temp_dir("install-separate-mismatch");
+        let assets = serve_macos_ffmpeg(Some("ffprobe"));
+
+        let err = install(&fetcher(), &dir, Tool::Ffmpeg, &assets, &|| false, &|_| {}).unwrap_err();
+
+        assert!(err.to_string().contains("チェックサムが一致しません"), "{err}");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 0, "片方だけ配置しないこと");
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn assets_for_picks_the_platform_specific_release_file() {
+        let linux = only_asset(Tool::YtDlp, "linux", "x86_64");
         assert_eq!(
             linux.url,
             "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux"
         );
         assert_eq!(
-            linux.checksums_url,
-            "https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS"
+            linux.checksum,
+            Checksum::File("https://github.com/yt-dlp/yt-dlp/releases/latest/download/SHA2-256SUMS".into())
         );
-        assert_eq!(
-            asset_for(Tool::YtDlp, "windows", "x86_64").unwrap().file_name,
-            "yt-dlp.exe"
-        );
-        let ffmpeg = asset_for(Tool::Ffmpeg, "linux", "x86_64").unwrap();
+        assert_eq!(only_asset(Tool::YtDlp, "windows", "x86_64").file_name, "yt-dlp.exe");
+        let ffmpeg = only_asset(Tool::Ffmpeg, "linux", "x86_64");
         assert_eq!(ffmpeg.file_name, "ffmpeg-master-latest-linux64-gpl.tar.xz");
         assert_eq!(ffmpeg.kind, AssetKind::TarXz);
-        assert_eq!(
-            asset_for(Tool::Ffmpeg, "windows", "x86_64").unwrap().kind,
-            AssetKind::Zip
-        );
-        assert!(
-            asset_for(Tool::Ffmpeg, "macos", "aarch64").is_none(),
-            "macOS向けffmpegは配布されていない"
-        );
-        assert!(asset_for(Tool::YtDlp, "freebsd", "x86_64").is_none());
+        assert_eq!(only_asset(Tool::Ffmpeg, "windows", "x86_64").kind, AssetKind::Zip);
+        assert!(assets_for(Tool::YtDlp, "freebsd", "x86_64").is_none());
+        assert!(assets_for(Tool::Ffmpeg, "freebsd", "x86_64").is_none());
     }
 
     #[test]
@@ -731,15 +921,20 @@ mod tests {
         ]));
         let asset = Asset {
             url: format!("http://127.0.0.1:{port}/yt-dlp_linux"),
-            checksums_url: format!("http://127.0.0.1:{port}/SHA2-256SUMS"),
+            checksum: Checksum::File(format!("http://127.0.0.1:{port}/SHA2-256SUMS")),
             file_name: "yt-dlp_linux".into(),
-            kind: AssetKind::Binary,
+            kind: AssetKind::Binary("yt-dlp"),
         };
         let steps = std::sync::Mutex::new(Vec::new());
 
-        let version = install(&fetcher(), &dir, Tool::YtDlp, &asset, &|| false, &|p| {
-            steps.lock().unwrap().push(p)
-        })
+        let version = install(
+            &fetcher(),
+            &dir,
+            Tool::YtDlp,
+            std::slice::from_ref(&asset),
+            &|| false,
+            &|p| steps.lock().unwrap().push(p),
+        )
         .unwrap();
 
         assert_eq!(version, "2099.01.01");
@@ -780,12 +975,20 @@ mod tests {
         ]));
         let asset = Asset {
             url: format!("http://127.0.0.1:{port}/yt-dlp_linux"),
-            checksums_url: format!("http://127.0.0.1:{port}/SHA2-256SUMS"),
+            checksum: Checksum::File(format!("http://127.0.0.1:{port}/SHA2-256SUMS")),
             file_name: "yt-dlp_linux".into(),
-            kind: AssetKind::Binary,
+            kind: AssetKind::Binary("yt-dlp"),
         };
 
-        let err = install(&fetcher(), &dir, Tool::YtDlp, &asset, &|| false, &|_| {}).unwrap_err();
+        let err = install(
+            &fetcher(),
+            &dir,
+            Tool::YtDlp,
+            std::slice::from_ref(&asset),
+            &|| false,
+            &|_| {},
+        )
+        .unwrap_err();
         assert!(err.to_string().contains("チェックサムが一致しません"), "{err}");
         assert_eq!(
             std::fs::read(dir.join("yt-dlp")).unwrap(),
@@ -843,12 +1046,20 @@ mod tests {
         ]));
         let asset = Asset {
             url: format!("http://127.0.0.1:{port}/{name}"),
-            checksums_url: format!("http://127.0.0.1:{port}/checksums.sha256"),
+            checksum: Checksum::File(format!("http://127.0.0.1:{port}/checksums.sha256")),
             file_name: name.into(),
             kind: AssetKind::TarXz,
         };
 
-        let version = install(&fetcher(), &dir, Tool::Ffmpeg, &asset, &|| false, &|_| {}).unwrap();
+        let version = install(
+            &fetcher(),
+            &dir,
+            Tool::Ffmpeg,
+            std::slice::from_ref(&asset),
+            &|| false,
+            &|_| {},
+        )
+        .unwrap();
         assert_eq!(version, "N-1-gtest");
         let mut names: Vec<_> = std::fs::read_dir(&dir)
             .unwrap()
@@ -878,7 +1089,10 @@ mod tests {
         }
         let cursor = zip.finish().unwrap();
 
-        let staged = extract_binaries_from_zip(std::io::Cursor::new(cursor.into_inner()), Tool::Ffmpeg, &dir).unwrap();
+        let staged = extract_binaries_from_zip(std::io::Cursor::new(cursor.into_inner()), &dir, |path| {
+            binary_name_in_archive(Tool::Ffmpeg, path)
+        })
+        .unwrap();
         let names: Vec<_> = staged.iter().map(|(n, _)| *n).collect();
         assert_eq!(names, vec!["ffmpeg", "ffprobe"]);
         assert_eq!(
