@@ -295,7 +295,7 @@ container_configure() {
     install -m 0600 /dev/null "$ENV_FILE"
     cat >"$ENV_FILE" <<EOF
 # fetchtrove-web の設定。変更後は systemctl restart $SERVICE で反映する。
-# 指定できる変数は、リポジトリの README「環境変数」を参照。
+# 指定できる変数は、リポジトリの docs/configuration.mdを参照。
 PORT=$PORT_DEFAULT
 # ライブラリとして許可するフォルダ(「:」区切りで複数指定できる)
 FETCHTROVE_LIBRARY_ROOTS=$OUTPUT_DIR

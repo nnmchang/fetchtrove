@@ -8,8 +8,7 @@
 # .devcontainer/extra-domains.txt(git管理外。1行に1ドメイン、`#`以降は
 # コメント)に書いてこのスクリプトを実行し直すか、このスクリプトの適用自体を
 # スキップすること(postCreateCommandを外せば未適用のまま起動できる)。
-# 書いたドメインはサブドメインも許可される。サイトごとに必要なドメインは、
-# それぞれのプラグインのREADMEを参照。
+# 書いたドメインはサブドメインも許可される。
 #
 # ⚠️ 実行には NET_ADMIN/NET_RAW capability が要る(devcontainer.jsonの
 # runArgsで付与済み)。

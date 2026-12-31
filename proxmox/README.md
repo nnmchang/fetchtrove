@@ -70,7 +70,7 @@ update v1.2.0     # タグを指定する場合
 | `/opt/fetchtrove` | 本体・CLI・プラグイン(更新のたびに丸ごと入れ替わる) |
 | `/var/lib/fetchtrove` | DB・ログ・外部ツール(yt-dlp/ffmpeg) |
 | `/var/lib/fetchtrove/output` | 収集物 |
-| `/etc/fetchtrove/fetchtrove.env` | 設定(ポートや[環境変数](../README.md#環境変数))。変更後は`systemctl restart fetchtrove` |
+| `/etc/fetchtrove/fetchtrove.env` | 設定(ポートや[環境変数](../docs/configuration.md#環境変数))。変更後は`systemctl restart fetchtrove` |
 
 ログは`journalctl -u fetchtrove`で見られる。
 
