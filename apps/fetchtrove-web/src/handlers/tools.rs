@@ -111,7 +111,7 @@ pub async fn list(_admin: AdminSettingsAccess, State(state): State<AppState>) ->
                         .to_string()
                     }),
                     env_var: tool.env_var().to_string(),
-                    auto_install: !from_env && tools::current_asset(tool).is_some(),
+                    auto_install: !from_env && tools::current_assets(tool).is_some(),
                 }
             })
             .collect()
@@ -263,7 +263,7 @@ pub async fn install(
             ),
         ));
     }
-    let asset = tools::current_asset(tool).ok_or_else(|| {
+    let assets = tools::current_assets(tool).ok_or_else(|| {
         (
             StatusCode::BAD_REQUEST,
             format!(
@@ -283,9 +283,12 @@ pub async fn install(
     let fetcher = state.plugin_manager.fetcher().clone();
     // 導入はダウンロード・展開・起動確認を含む長い同期処理なので、専用のスレッドで行う。
     std::thread::spawn(move || {
-        logging::log(&format!("{}の自動導入を開始します: {}", tool.id(), asset.url));
-        let result = tools::install(&fetcher, runtime.dir(), tool, &asset, &|| false, &|p| runtime.update(p))
-            .map_err(|e| format!("{e:#}"));
+        let urls: Vec<_> = assets.iter().map(|a| a.url.as_str()).collect();
+        logging::log(&format!("{}の自動導入を開始します: {}", tool.id(), urls.join(", ")));
+        let result = tools::install(&fetcher, runtime.dir(), tool, &assets, &|| false, &|p| {
+            runtime.update(p)
+        })
+        .map_err(|e| format!("{e:#}"));
         match &result {
             Ok(version) => logging::log(&format!("{} {version} を導入しました", tool.id())),
             Err(e) => logging::log(&format!("{}の自動導入に失敗しました: {e}", tool.id())),

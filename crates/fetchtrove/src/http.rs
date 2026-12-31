@@ -993,6 +993,12 @@ impl Fetcher {
         Ok(body.to_vec())
     }
 
+    /// URLをGETし、転送をすべてたどった先のURLを返す(本文は受信せずに切る)。
+    pub fn resolve_redirects(&self, url: &str, cancel: &dyn Fn() -> bool) -> Result<String, ScraperError> {
+        let (resp, _permit, _route) = self.send(url, None, None, None, cancel)?;
+        Ok(resp.url().to_string())
+    }
+
     /// URLをGETし、本文を一時ファイルへ少しずつ書き出す(動画のように、メモリに
     /// 載せたくない大きな本文向け)。
     ///

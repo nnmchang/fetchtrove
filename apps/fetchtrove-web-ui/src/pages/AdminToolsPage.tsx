@@ -111,7 +111,7 @@ export default function AdminToolsPage() {
           <h1 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>外部ツール</h1>
         </div>
         <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-          動画の取得に使うツールを、GitHubの公式配布物から導入・更新します。ダウンロードした配布物はチェックサムで検証してから配置します。
+          動画の取得に使うツールを、公開されている配布物から導入・更新します。ダウンロードした配布物はチェックサムで検証してから配置します。
         </div>
 
         {error && <div style={{ color: 'var(--danger)', fontSize: 13 }}>{error}</div>}
