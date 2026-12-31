@@ -1,0 +1,21 @@
+[package]
+name = "scraper-test-fixture"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "ホスト(FetchTrove)の結合テストだけで使うwasmプラグイン。配布物には含めない"
+
+[lib]
+name = "scraper_test_fixture"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+scraper-plugin-protocol = { path = "../../../scraper-plugin-protocol", features = ["sdk"] }
+serde = { version = "1", features = ["derive"] }
+
+# `export_site!`が生成する`#[plugin_fn]`等のマクロ展開が、呼び出し元クレート自身の
+# `extism_pdk`という名前の依存を必要とする(手続き型マクロなのでcall-siteハイジーンとなり、
+# scraper-plugin-protocol経由の再エクスポートでは解決できない)。
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+extism-pdk = { version = "1.4", default-features = false }

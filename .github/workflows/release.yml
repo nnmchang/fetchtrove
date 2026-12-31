@@ -1,0 +1,221 @@
+name: Release
+
+# タグ(v*)のpush、または手動実行(workflow_dispatch)でのみ動く。ci.ymlと
+# 違い通常のpush/PRでは発火しない(配布パッケージのビルドは
+# 毎回のpushで走らせるほど軽くも頻繁でもないため)。
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "配布物のバージョン文字列(例: v1.0.0-test)。空の場合はdev-<コミットハッシュ>を使う"
+        required: false
+        default: ""
+
+# GitHub Releaseの作成・アセット添付にcontents:writeが要る。
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Windows版とLinux版で同じバージョン文字列を使うため、先に1回だけ決める。
+  version:
+    name: Determine version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Determine version
+        id: version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            version="${{ github.event.inputs.version }}"
+            if [ -z "$version" ]; then
+              version="dev-$(git rev-parse --short HEAD)"
+            fi
+          else
+            version="${{ github.ref_name }}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  windows:
+    name: Build & package (Windows)
+    needs: version
+    # Windows版はWindows上でビルドする(ci.ymlと同じ理由。
+    # Linux/macOSからのクロスビルドは未検証・未対応)。
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/fetchtrove-web-ui/package-lock.json
+
+      # fetchtrove-webはコンパイル時にrust_embedでdistを要求する
+      # (main.rsのFrontendAssets)ため、Rustのビルドより先にフロントエンドを
+      # ビルドする必要がある。リリースビルドではdistの内容がバイナリに
+      # 埋め込まれるため、配布物側にdistフォルダを別途含める必要は無い。
+      - name: Build frontend
+        working-directory: apps/fetchtrove-web-ui
+        run: |
+          npm ci
+          npm run build
+
+      # --releaseでfetchtrove-web.exe・fetchtrove.exeをビルドする。
+      # --lockedでCargo.lockからのズレ(意図しない依存更新)をエラーとして検出する。
+      - name: Build Rust workspace (release)
+        run: cargo build --release --workspace --locked
+
+      # 汎用プラグイン(crates/plugins/*)をビルドし、target/plugins に集める。
+      # ほかのプラグインは、利用者が管理画面から導入する。
+      - name: Build plugins (wasm)
+        shell: bash
+        run: bash scripts/build-plugins.sh
+
+      # 配布物の構成: fetchtrove-web.exe・fetchtrove.exeと同じ
+      # 階層にplugins/フォルダを置き、その中にプラグインの.wasmを入れる
+      # (main.rsのdefault_plugins_scan_dir()が既定でこの配置を探すため)。
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = "${{ needs.version.outputs.version }}"
+          $pkgName = "fetchtrove-$version-windows-x64"
+          $pkgDir = "dist-package/$pkgName"
+
+          New-Item -ItemType Directory -Force -Path "$pkgDir/plugins" | Out-Null
+          Copy-Item target/release/fetchtrove-web.exe "$pkgDir/"
+          Copy-Item target/release/fetchtrove.exe "$pkgDir/"
+          Copy-Item target/plugins/*.wasm "$pkgDir/plugins/"
+
+          $readme = @"
+          FetchTrove (Windows配布版)
+
+          [起動方法]
+          fetchtrove-web.exe をダブルクリックすると起動します。
+          起動後、ブラウザで http://localhost:8787 を開いてください
+          (既定ポートは8787。環境変数PORTで変更可能)。
+
+          [初回起動時]
+          管理者アカウント作成用のURLが、実行ファイルと同じフォルダに
+          生成される INITIAL_SETUP_URL.txt に出力されます。
+
+          [プラグイン]
+          汎用のプラグインだけが入っています。ほかのプラグインは、起動後に
+          管理画面の「プラグイン」から導入できます。
+
+          [CLI]
+          fetchtrove.exe <URL> -o output.cbz
+          詳細は fetchtrove.exe --help を参照してください。
+
+          [セキュリティ上の注意]
+          ログイン機能はありますが平文HTTP前提で動作します(パスワードも
+          Cookieも暗号化されません)。信頼できないネットワークに直接
+          晒さないでください(ファイアウォール/ルーターでの外向き
+          ポート転送はしないこと)。
+          "@
+          Set-Content -Path "$pkgDir/README.txt" -Value $readme -Encoding UTF8
+
+          $zipPath = "dist-package/$pkgName.zip"
+          Compress-Archive -Path "$pkgDir/*" -DestinationPath $zipPath
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist-package/*.zip
+          if-no-files-found: error
+
+  # Proxmox VEのLXCコンテナ(proxmox/fetchtrove.sh)などで使うLinux版。
+  linux:
+    name: Build & package (Linux x64)
+    needs: version
+    runs-on: ubuntu-latest
+    # Dockerfileと同じイメージでビルドする。バイナリはビルドした環境以上のglibcを
+    # 要求するため、ubuntu-latestで直接ビルドするとDebian 12で起動しなくなる。
+    container: rust:1.99-bookworm
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      # コンテナ内ではリポジトリの所有者が実行ユーザーと異なり、gitが拒否する
+      # (build.rsが埋め込むコミットハッシュが"unknown"になる)のを防ぐ。
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - run: rustup target add wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/fetchtrove-web-ui/package-lock.json
+
+      # Windows版と同じく、Rustより先にフロントエンドをビルドする。
+      - name: Build frontend
+        working-directory: apps/fetchtrove-web-ui
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build Rust (release)
+        run: cargo build --release --locked -p fetchtrove-web -p fetchtrove
+
+      - name: Build plugins (wasm)
+        run: bash scripts/build-plugins.sh
+
+      # 名前の末尾(-linux-x64.tar.gz)と中身の構成は、proxmox/fetchtrove.sh が
+      # 前提にしている。変えるときは両方を直すこと。
+      - name: Package
+        run: bash scripts/package-linux.sh "${{ needs.version.outputs.version }}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: dist-package/*.tar.gz
+          if-no-files-found: error
+
+  # 片方の配布物しか無いリリースを作らないよう、両方のビルドが済んでから公開する。
+  publish:
+    name: Create GitHub Release
+    needs: [version, windows, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist-package
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="${{ needs.version.outputs.version }}"
+          extra_args=()
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            # workflow_dispatchで打った試験ビルドは正式タグが存在しない
+            # ため、現在のコミットを指してタグを作りつつprereleaseにする。
+            extra_args+=(--prerelease --target "${{ github.sha }}")
+          fi
+          gh release create "$version" dist-package/* \
+            --title "$version" \
+            --generate-notes \
+            "${extra_args[@]}"

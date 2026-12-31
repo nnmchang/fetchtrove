@@ -1,0 +1,34 @@
+/target
+**/*.rs.bk
+*.pdb
+
+# npm依存パッケージ・vitest等のキャッシュ(リポジトリ直下で実行したときにもできる)
+node_modules/
+
+# `cargo run`時のDB/ログ等の永続データ置き場(target/の外にして
+# `cargo clean`で消えないようにする。.cargo/config.tomlのenvで指定)。
+/.dev-data/
+
+# Claude Code セッションローカルファイル
+/.claude/scheduled_tasks.lock
+/.claude/settings.local.json
+
+# 配布用パッケージ(scripts/package-linux.sh)
+/dist-package/
+
+# devcontainerのファイアウォールで、手元だけ許可するドメイン
+/.devcontainer/extra-domains.txt
+
+# 出力物
+/out/
+/output/
+*.cbz
+# E2Eテスト用の固定フィクスチャは例外的に追跡する
+!apps/fetchtrove-web-ui/e2e/fixtures/**/*.cbz
+
+# docker compose用のローカル設定(雛形は.env.example)
+/.env
+
+# ローカル専用(ngrokのauthtokenを含む設定/退避したDB)
+/ngrok.yml
+/.stash/

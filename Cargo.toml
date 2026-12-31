@@ -1,0 +1,74 @@
+[workspace]
+resolver = "2"
+members = [
+    "apps/fetchtrove-web",
+    "crates/fetchtrove",
+    "crates/scraper-plugin-protocol",
+    "crates/plugins/*",
+    "crates/fetchtrove/tests/fixture-plugin",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+
+# デバッグ情報はビルド時間と`target/`の容量の多くを占めるため、最小限にする。
+# このワークスペースのクレートは行番号だけを残し(panicの位置とバックトレースは
+# 読める)、外部の依存クレートでは省く。デバッガで変数まで見たいときは、
+# `CARGO_PROFILE_DEV_DEBUG=2 cargo build`のように一時的に上書きする。
+[profile.dev]
+debug = "line-tables-only"
+[profile.dev.package."*"]
+debug = false
+
+# プラグイン(wasm)の読み込み時に、Extism(内部でwasmtime/Craneliftを使用)がwasmを
+# ネイティブコードへコンパイルする。デバッグビルドのままだと数十秒かかりテスト/
+# 開発時のサーバー起動が遅くなるため、これらの依存クレートだけは最適化する。
+# `opt-level = 2`と比べると、初めて読み込むwasmのコンパイルが数秒遅くなるだけで
+# (2回目以降はwasmtimeのキャッシュが効く)、ゼロからのビルドはそれ以上に短くなる。
+[profile.dev.package.wasmtime]
+opt-level = 1
+[profile.dev.package.wasmtime-internal-cranelift]
+opt-level = 1
+[profile.dev.package.cranelift-codegen]
+opt-level = 1
+[profile.dev.package.cranelift-frontend]
+opt-level = 1
+[profile.dev.package.cranelift-entity]
+opt-level = 1
+[profile.dev.package.cranelift-bforest]
+opt-level = 1
+[profile.dev.package.cranelift-native]
+opt-level = 1
+[profile.dev.package.regalloc2]
+opt-level = 1
+[profile.dev.package.wasmparser]
+opt-level = 1
+
+# 外部ツールの自動導入(`crates/fetchtrove/src/tools.rs`)で、ffmpegの配布物
+# (約150MBの.tar.xz)の展開とSHA-256の計算を行う。最適化しないと開発時の
+# 動作確認で数分かかるため、これらも最適化する。
+[profile.dev.package.lzma-rs]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+
+# ライブラリ索引(SQLite)の問い合わせ。SQLite本体(`libsqlite3-sys`がビルドする
+# Cのコード)まで最適化無しになり、数万件規模の一覧・検索が数倍遅くなるため、
+# 索引の読み込みとJSONの解析に関わるものも最適化する。
+[profile.dev.package.libsqlite3-sys]
+opt-level = 3
+[profile.dev.package.sqlx-sqlite]
+opt-level = 3
+[profile.dev.package.sqlx-core]
+opt-level = 3
+[profile.dev.package.serde_json]
+opt-level = 3
+
+# パスワードのハッシュ計算(argon2)。最適化しないと1回に数百ミリ秒かかり、
+# ユーザーを作るテストがすべて遅くなる。
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3

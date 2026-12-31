@@ -1,0 +1,33 @@
+# fetchtrove-web を単体コンテナで動かすためのCompose定義。
+#
+# 保存先(ホスト側)は.env(雛形は.env.example)で指定する。未指定なら、
+# 開発(cargo run)と同じ場所を参照する:
+#   FETCHTROVE_HOST_DATA_DIR   DB・ログ・初回セットアップURLの置き場(既定 ./.dev-data)
+#   FETCHTROVE_HOST_OUTPUT_DIR 収集物とライブラリ索引の置き場(既定 ./output)
+#   FETCHTROVE_HOST_PORT       公開するポート(既定 8787)
+# 旧名(COMIC_SCRAPER_HOST_*)で書かれた.envもそのまま使える。
+# 開発サーバーとコンテナを同時に起動するとSQLiteを2プロセスで触るため、
+# データ置き場を開発と共有する場合はどちらか一方だけ起動すること。
+#
+# ログイン機能は平文HTTP前提(README「セキュリティ上の注意」参照)。
+# 信頼できないネットワークにポートを直接晒さない運用を前提とする。
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${FETCHTROVE_HOST_PORT:-${COMIC_SCRAPER_HOST_PORT:-8787}}:8787"
+    environment:
+      # 開発時と同じ相対パス`output`(タスクのoutput_dir既定値)が、コンテナの
+      # 作業ディレクトリ/app基準で/app/outputに解決されるため、許可ルートも合わせる。
+      FETCHTROVE_LIBRARY_ROOTS: /app/output
+      # 同時に動かすタスク数の上限。相手サイトへの負荷(リクエスト間隔・同時実行数)は
+      # プロキシごとに別途制御されるので、ここはこちらのマシンの余力(メモリ・CPU・
+      # ディスク)で決める。
+      SCRAPER_MAX_RUNNING_TASKS: 8
+    volumes:
+      # コンテナ内のパスは固定(Dockerfileの FETCHTROVE_DATA_DIR=/data に対応)。
+      - ${FETCHTROVE_HOST_DATA_DIR:-${COMIC_SCRAPER_HOST_DATA_DIR:-./.dev-data}}:/data
+      - ${FETCHTROVE_HOST_OUTPUT_DIR:-${COMIC_SCRAPER_HOST_OUTPUT_DIR:-./output}}:/app/output
+    restart: unless-stopped

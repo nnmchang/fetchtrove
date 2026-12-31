@@ -1,0 +1,25 @@
+# `cargo run`/`cargo test`で起動したfetchtrove-webのDB・ログ・初回
+# パスワードファイルの保存先を`target/`の外(`.dev-data/`)に固定する。
+#
+# 理由: 本番デプロイ(exeをコピーして単体で動かす)では実行ファイルの
+# 隣にこれらを置く設計だが、`cargo run`時は実行ファイルが`target/debug`
+# 配下に置かれるため、`cargo clean`を実行するとDBごと消えてしまう。
+# この環境変数(main.rsのdefault_data_dir()参照)で開発時のデータだけを
+# 退避させ、本番の「実行ファイルの隣」という単一バイナリ運用の利点は
+# 変えずに済ませる。
+#
+# プラグイン(.wasm)は本番配布では実行ファイルの隣の`plugins/`サブフォルダに
+# まとめるが(main.rsのdefault_plugins_scan_dir()参照)、`cargo run`時は
+# scripts/build-plugins.shが`target/plugins`へ集めるため、開発時だけは
+# そちらを見に行かせる。
+[env]
+FETCHTROVE_DATA_DIR = { value = ".dev-data", relative = true }
+FETCHTROVE_PLUGINS_DIR = { value = "target/plugins", relative = true }
+
+# このリポジトリのプラグイン(crates/plugins/*)はwasm32-unknown-unknown向けにビルドする
+# (scripts/build-plugins.shを参照)。このターゲットにはOSの乱数源が無く、
+# `scraper`→`ahash`→`getrandom`がコンパイルエラーになるため、`getrandom`の
+# カスタムバックエンドを選び、実体は`scraper-plugin-protocol`(guestモジュール)で
+# 提供する。
+[target.wasm32-unknown-unknown]
+rustflags = ["--cfg", "getrandom_backend=\"custom\""]

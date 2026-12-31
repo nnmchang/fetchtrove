@@ -1,0 +1,210 @@
+name: CI
+
+# 開発機での手動実行だけがテスト資産の実行保証だった状態(rustfmt.toml
+# 未整備のため`cargo fmt --check`がそのままでは即座に全面失敗する点も
+# 含む)を解消するための最小構成。実際の開発/配布プラットフォームである
+# Windows上でのビルド・テストを再現する。E2Eだけは、ビルドを軽くするためLinuxで動かす。
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  # PRを作らずにマージする場合にもE2Eを流せるよう、手動実行ではE2Eだけを動かす。
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # lintとtestは、clippy用(checkのみ)とテスト用で依存クレートのビルド結果を
+  # 共有できず、順に動かすと待ち時間が足し合わさるため、別のジョブで同時に動かす。
+  rust-lint:
+    name: Rust (fmt / clippy)
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # 失敗したときもビルド結果を保存する。保存されないと、直して流し直す
+          # たびに依存クレートをゼロからビルドすることになる。
+          cache-on-failure: true
+
+      - name: cargo fmt --check
+        run: cargo fmt --check
+
+      # fetchtrove-webはrust_embedでfetchtrove-web-ui/distを埋め込むが、
+      # このジョブはフロントエンドをビルドしない(npm run buildを実行するのは
+      # frontend/e2eジョブ)ため、distが存在せずコンパイルエラーになる。
+      # rust_embedはフォルダの「存在」だけをコンパイル時に要求し、
+      # 中身はfmt/clippy/testの対象にならないので空ディレクトリで足りる。
+      - name: Prepare frontend dist placeholder (rust_embed用)
+        shell: bash
+        run: mkdir -p apps/fetchtrove-web-ui/dist
+
+      # ホスト向けのワークスペース全体(プラグインクレートのホスト向けビルド=単体テスト用を含む)をlintする。
+      # 失敗した場合は、警告/エラーの行をアノテーション(`::error::`)としても出す
+      # (ジョブのログを開かなくても、PR画面やAPIから原因が分かるように)。
+      - name: cargo clippy
+        shell: bash
+        # 色の制御コードが入ると`error:`等の行を拾えないため、このステップだけ色を消す。
+        env:
+          CARGO_TERM_COLOR: never
+        run: |
+          set -o pipefail
+          cargo clippy --workspace --all-targets --message-format=short -- -D warnings 2>&1 | tee clippy.log || {
+            grep -E '(error|warning)(\[[^]]*\])?:' clippy.log | head -50 | sed 's/^/::error::/'
+            exit 1
+          }
+
+  rust-test:
+    name: Rust (test)
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: windows-latest
+    env:
+      # Rustに同梱のリンカー(lld)を使う。既定のlink.exeより速い。配布物の
+      # ビルドには影響させないよう、このジョブだけで指定する。
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER: rust-lld
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          # crates/fetchtrove/tests/wasm_plugins.rsが、汎用プラグインとテスト専用の
+          # プラグインを実際にビルドして読み込む。
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # rust-lintジョブと同じ理由で、失敗したときも保存する。
+          cache-on-failure: true
+
+      # rust-lintジョブと同じ理由で、空のdistを用意する。
+      - name: Prepare frontend dist placeholder (rust_embed用)
+        shell: bash
+        run: mkdir -p apps/fetchtrove-web-ui/dist
+
+      # 失敗したら、失敗したテスト名とpanicの内容をアノテーションとしても出す。
+      - name: cargo test
+        shell: bash
+        env:
+          CARGO_TERM_COLOR: never
+        run: |
+          set -o pipefail
+          # 1つのテストバイナリが失敗しても残りを実行し、失敗をまとめて洗い出す
+          # (既定では最初に失敗したバイナリで止まり、後続のテストが実行されない)。
+          cargo test --workspace --no-fail-fast 2>&1 | tee test.log || {
+            # 1つの失敗テストを1件のアノテーションにまとめ、原因("Caused by:")まで含める
+            # (アノテーションはステップごとに件数の上限があり、ジョブのログは取得できない
+            # 環境があるため)。改行は`%0A`、`%`は`%25`で表す。
+            awk '
+              /^---- .* stdout ----/ { if (b != "") print b; b = $0; n = 15; next }
+              n > 0 && /^(----|failures:|test result:)/ { n = 0 }
+              n > 0 { gsub(/%/, "%25"); gsub(/\r/, ""); if ($0 != "") b = b "%0A" $0; n-- }
+              END { if (b != "") print b }
+            ' test.log | head -10 | sed 's/^/::error::/'
+            exit 1
+          }
+
+  frontend:
+    name: Frontend (lint / test / build)
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/fetchtrove-web-ui
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/fetchtrove-web-ui/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run lint
+
+      - run: npm run test:unit
+
+      # 型チェックは `npm run build`(`tsc -b`)で行う。プロジェクト参照
+      # 構成のため `tsc --noEmit` はアプリ本体のソースを黙ってスキップする。
+      - run: npm run build
+
+  e2e:
+    name: E2E (Playwright)
+    # 時間がかかるため、pushでは動かさずPR時と手動実行時だけにする。
+    if: github.event_name != 'push'
+    # 確かめるのは画面とAPIのつながりで、OSによる違いはrust-testジョブ(Windows)が
+    # 見ているため、ビルドの軽いLinuxで動かす。
+    runs-on: ubuntu-latest
+    env:
+      # テストの実行にデバッグ情報は要らない。省いてビルドとキャッシュを軽くする。
+      CARGO_PROFILE_DEV_DEBUG: 0
+    defaults:
+      run:
+        working-directory: apps/fetchtrove-web-ui
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # テストが失敗してもビルド結果は保存する(保存されないと、依存が変わった
+          # 後はビルドが毎回ゼロからになり、webServerの起動待ちでタイムアウトし
+          # 続けるため)。
+          cache-on-failure: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/fetchtrove-web-ui/package-lock.json
+
+      - run: npm ci
+
+      # Playwrightのブラウザ本体はnode_modules配下ではないためnpm/actions
+      # setup-nodeのキャッシュ対象外。バージョンが変わらない限り毎回の
+      # ダウンロードを省略する。
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('apps/fetchtrove-web-ui/package-lock.json') }}
+
+      # e2e/playwright.config.tsのmobileプロジェクトが実機WebKitを使うため、
+      # chromium/webkitの両方を用意する。
+      - run: npx playwright install --with-deps chromium webkit
+
+      # webServer(playwright.config.ts)は`cargo run`でバックエンドをビルドしてから
+      # 起動するため、キャッシュが効かないとビルドだけで起動待ちのタイムアウト
+      # (10分)を超えることがある。先にビルドしておき、webServerは起動するだけに
+      # する。rust_embedはコンパイル時にdistフォルダの存在を要求するため、
+      # ビルド前に作っておく(中身はtest:e2eがビルドする)。
+      - name: Build backend for E2E
+        shell: bash
+        working-directory: .
+        run: |
+          mkdir -p apps/fetchtrove-web-ui/dist
+          cargo build -p fetchtrove-web
+        timeout-minutes: 30
+
+      - run: npm run test:e2e
+        timeout-minutes: 15
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: apps/fetchtrove-web-ui/playwright-report/
+          retention-days: 7

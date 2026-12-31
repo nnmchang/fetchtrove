@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ComicInfo>
+  <Title>Test Video Gamma</Title>
+  <Writer>e2e</Writer>
+  <Web>https://example.com/video/gamma</Web>
+  <Format>Video</Format>
+  <Tags>e2e, video</Tags>
+  <PageCount>2</PageCount>
+</ComicInfo>

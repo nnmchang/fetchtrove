@@ -1,0 +1,12 @@
+FetchTroveは、以下のいずれかのライセンスの選択によりライセンスされる。
+
+- Apache License, Version 2.0([LICENSE-APACHE](LICENSE-APACHE) または http://www.apache.org/licenses/LICENSE-2.0)
+- MIT license([LICENSE-MIT](LICENSE-MIT) または http://opensource.org/licenses/MIT)
+
+利用者はいずれかのライセンスを選択できる。
+
+サードパーティ(依存クレート/npmパッケージ)のライセンスについては
+[docs/THIRD-PARTY-LICENSES-RUST.md](docs/THIRD-PARTY-LICENSES-RUST.md)
+および
+[docs/THIRD-PARTY-LICENSES-NPM.md](docs/THIRD-PARTY-LICENSES-NPM.md)
+を参照。

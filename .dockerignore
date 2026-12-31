@@ -1,0 +1,18 @@
+# ビルド成果物・依存キャッシュ(イメージ内で再生成する)
+/target
+apps/fetchtrove-web-ui/node_modules
+apps/fetchtrove-web-ui/dist
+apps/fetchtrove-web-ui/e2e/test-results
+apps/fetchtrove-web-ui/e2e/playwright-report
+apps/fetchtrove-web-ui/e2e/blob-report
+
+# 開発時のみ使う永続データ・出力物
+/.dev-data
+/out
+/output
+*.cbz
+
+# Claude Code / エディタ関連
+/.claude
+.vscode
+.idea

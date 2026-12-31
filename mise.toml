@@ -1,0 +1,10 @@
+# 開発に使うランタイムの版。mise(https://mise.jdx.dev)を使う場合は、
+# `mise trust && mise install`で導入できる。CI・devcontainerはこれを使わず、
+# 同じ版をそれぞれの設定で指定している(変えるときは揃えること)。
+[tools]
+rust = { version = "stable", components = ["rustfmt", "clippy"], targets = ["wasm32-unknown-unknown"] }
+node = "22"
+
+[tasks.dev]
+description = "ビルドして、バックエンドと開発サーバーを起動する"
+run = "./scripts/dev.sh"

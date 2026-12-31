@@ -1,0 +1,21 @@
+[package]
+name = "scraper-generic"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Webページから画像を収集する汎用フォールバック実装のwasmプラグイン。FetchTrove から実行時にロードされる"
+
+[lib]
+name = "scraper_generic"
+# cdylib: wasm32-unknown-unknown 向けにビルドし、FetchTrove が実行時にロードする
+# (ホスト向けのビルドは単体テスト用にrlibも作る)。
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+scraper-plugin-protocol = { path = "../../scraper-plugin-protocol", features = ["sdk"] }
+
+# `export_site!`が生成する`#[plugin_fn]`等のマクロ展開が、呼び出し元クレート自身の
+# `extism_pdk`という名前の依存を必要とする(手続き型マクロなのでcall-siteハイジーンとなり、
+# scraper-plugin-protocol経由の再エクスポートでは解決できない)。
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+extism-pdk = { version = "1.4", default-features = false }

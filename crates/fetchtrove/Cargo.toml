@@ -1,0 +1,52 @@
+[package]
+name = "fetchtrove"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "scraper-generic 等のwasmプラグインを実行時にロードしてWebから画像を収集し、cbzとして保存する実行プロジェクト"
+
+# 実行ファイル側にはテストを書かず、処理はlib側に置いてテストする。テストの無い
+# 実行ファイルまでテスト用に作り直さないよう、`test = false`にする。
+[[bin]]
+name = "fetchtrove"
+test = false
+path = "src/main.rs"
+
+[dependencies]
+extism = { version = "1.30", default-features = false, features = ["register-filesystem"] }
+# コードからは直接使わない。extismの`wasmtime-default-features`は、プラグインが使わない
+# 機能(component-model・async等)まで有効にしてビルドを大幅に重くするため、
+# extismのビルドに要るもの(`anyhow`・`std`・`runtime`)と、プラグインが異常終了した
+# ときの`backtrace`だけをここで有効にする。バージョンはextismが使うものに合わせる。
+wasmtime = { version = "43", default-features = false, features = ["anyhow", "backtrace", "runtime", "std"] }
+reqwest = { version = "0.12", features = ["blocking", "rustls-tls", "socks"], default-features = false }
+url = "2"
+scraper-plugin-protocol = { path = "../scraper-plugin-protocol" }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+indicatif = "0.17"
+sea-orm = { version = "2", default-features = false, features = ["sqlx-sqlite", "runtime-tokio-rustls", "macros"] }
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "time"] }
+quick-xml = "0.36"
+httpdate = "1"
+lopdf = { version = "0.34", default-features = false, features = ["nom_parser"] }
+tempfile = "3"
+# 外部ツール(yt-dlp/ffmpeg)の自動導入: 配布物のSHA-256検証と、ffmpegの
+# Linux向け配布物(.tar.xz)の展開に使う(`tools.rs`)。
+sha2 = "0.10"
+tar = { version = "0.4", default-features = false }
+lzma-rs = "0.3"
+# ライブラリの全文検索(`library/search.rs`)。索引はSQLiteの索引DBから作り直せる
+# 派生物として、Webサーバーのデータフォルダ(ローカルディスク)に置く。
+# 既定の機能のうち、日本語に使わない語幹処理(stemmer)・ストップワードは外す。
+tantivy = { version = "0.27", default-features = false, features = ["mmap", "lz4-compression"] }
+# 検索語と索引の文字を揃える(全角英数字・半角カナなど)NFKC正規化。
+unicode-normalization = "0.1"
+
+# yt-dlpの中断時にSIGTERMを送る(`ytdlp.rs`の`terminate`)。
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

@@ -1,0 +1,174 @@
+:root {
+  /* テーマ切り替え(設定タブ)用のカラートークン。通常画面の各コンポーネントは
+     インラインstyleで書かれているため、CSS変数を使えばReactの再レンダリング
+     無しにブラウザの描画だけでテーマが切り替わる(themeManager.tsが
+     `<html data-theme="...">` を切り替えるだけで済む)。
+     サイドバー(常時ダーク)・ビューア画面・ログ画面のターミナル風表示は、
+     アプリの見た目の基準として意図的に固定色のままにしており、ここでは
+     変えない。 */
+  color-scheme: light;
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --surface-alt: #eeeeee;
+  --border: #e5e5ea;
+  --border-strong: #d0d0d6;
+
+  --text: #1a1a1f;
+  --text-secondary: #55555a;
+  --text-tertiary: #86868c;
+  --text-faint: #bbbbbb;
+
+  --accent: #8b5cf6;
+  --accent-strong: #7c3aed;
+  --accent-soft-bg: #ede9fe;
+  --accent-soft-text: #5b21b6;
+
+  --danger: #dc2626;
+  --success: #16a34a;
+  --warning: #f59e0b;
+  --info: #0ea5e9;
+
+  /* バッジ・注意書きバナー等の「淡い背景+濃い文字」用。 */
+  --success-soft-bg: #ccfbf1;
+  --success-soft-text: #0f766e;
+  --warning-soft-bg: #fef3c7;
+  --warning-soft-text: #92400e;
+  --danger-soft-bg: #fee2e2;
+  --danger-soft-text: #991b1b;
+
+  --overlay: rgba(15, 15, 20, 0.45);
+
+  font-family: system-ui, 'Segoe UI', 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+}
+
+/* ダークテーマ。`themeManager.ts`が`<html>`に`data-theme="dark"`を
+   付けたときだけ適用される(OSのダークモード設定とは連動しない = 上と
+   同じ理由でネイティブ側の"light dark"任せにはしない)。 */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #16161a;
+  --surface: #1f1f24;
+  --surface-alt: #2a2a30;
+  --border: #303038;
+  --border-strong: #3c3c46;
+
+  --text: #e8e8ec;
+  --text-secondary: #b7b7c0;
+  --text-tertiary: #8b8b93;
+  --text-faint: #6b6b73;
+
+  --accent: #a78bfa;
+  --accent-strong: #c4b5fd;
+  --accent-soft-bg: #322b4d;
+  --accent-soft-text: #c4b5fd;
+
+  --danger: #f87171;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --info: #38bdf8;
+
+  --success-soft-bg: #163a35;
+  --success-soft-text: #5eead4;
+  --warning-soft-bg: #3f2f0e;
+  --warning-soft-text: #fcd34d;
+  --danger-soft-bg: #451a1a;
+  --danger-soft-text: #fca5a5;
+
+  --overlay: rgba(0, 0, 0, 0.6);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+html,
+body {
+  /* ページ自体はスクロールさせず、各画面内の指定した領域だけがスクロール
+     する設計。body側がスクロール可能になっていると、スマホ実機で
+     (アドレスバーの表示/非表示等により実際のビューポート高さが変わる
+     瞬間に)ページ全体がスクロール対象になり、フレックスの兄弟要素である
+     はずの下部ナビ(Sidebar)まで一緒に流れてしまう不具合が起きる。 */
+  overflow: hidden;
+  /* 100%は初期ロード時点の高さで固定されるため、モバイルブラウザの
+     アドレスバー開閉で実際のビューポートより小さく/大きくなり得る。
+     動的ビューポート単位に対応したブラウザではdvhを優先する
+     (未対応ブラウザは直前の100%指定にフォールバックする)。 */
+  height: 100dvh;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* ブラウザ既定のプレースホルダー色は`color-scheme`にある程度追従するが、
+   自前のテーマトークンとは揃わず、ダークテーマで文字が薄すぎて読みにくく
+   なる(特に長めのプレースホルダー、例:タグ検索欄)。明示的に指定して
+   テーマに関わらず一定のコントラストを保つ。 */
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
+}
+
+/* iOS Safariはフォーカスしたフォーム要素のフォントサイズが16px未満だと
+   自動でページ全体を拡大してしまう。既存のUIは密度重視で各所に
+   12〜13px指定が(インラインstyleで)入っており、それらは通常の
+   スタイルシートの優先度では上書きできないため、スマホ幅に限り
+   !importantで強制する。
+   このブレークポイントはsrc/useIsMobile.tsのMOBILE_QUERYと同じ768pxに
+   揃えている(CSS側からJS側の定数を参照できないため手動同期)。 */
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Modal.tsx: ネイティブ<dialog>のUA既定スタイル(枠線・中央寄せ用マージン)を
+   解除し、`::backdrop`(通常のCSSでしか触れない疑似要素)にオーバーレイの
+   背景色を当てる。 */
+.app-modal {
+  margin: auto;
+}
+
+.app-modal::backdrop {
+  background: var(--overlay);
+}
+
+/* キーボード操作時のフォーカスリングが実質どこにも定義されておらず、
+   ブラウザ既定のアウトラインは(このUIのように`border:'none'`のボタンが
+   多い密なレイアウトだと)コントラスト不足になりがち。マウス操作では
+   気にならないよう`:focus-visible`にだけ当てる。 */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 合計不明の進捗バー(ProgressBar の indeterminate)。 */
+@keyframes progress-indeterminate {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.progress-indeterminate {
+  animation: progress-indeterminate 1.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress-indeterminate { animation: none; width: 100% !important; opacity: 0.5; }
+}

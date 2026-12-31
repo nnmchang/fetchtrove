@@ -1,0 +1,110 @@
+{
+  "name": "FetchTrove (isolated)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  // Claude Code CLI・Rust・Node.js・GitHub CLI(gh)はいずれも公式のDev
+  // Container Feature経由で導入する(自前のDockerfileでcurl|sh/
+  // apt-get installを書くより、非rootユーザーへの配置やPATH設定まで
+  // 含めてメンテされたインストーラーに任せられる)。Claude Codeの
+  // バージョンタグ(:1.0)はfeatureのインストールスクリプトを固定する
+  // もので、Claude Code自体は常に最新版が入り、コンテナ内で自動更新も
+  // される。ghはinit-firewall.sh内でIP範囲取得に使うため、
+  // postCreateCommand実行時までに導入済みである必要があるが、
+  // featureはイメージビルド時に適用されるためこの前提を満たす。
+  // Playwrightは対象外: Featureはリポジトリがまだ無い`docker build`時に
+  // 実行されるため、`package-lock.json`に固定された`@playwright/test`の
+  // バージョンとブラウザ本体のバージョンを一致させられない
+  // (`npm ci`より前にnpxが野良の最新版を解決してしまう)。そのため引き続き
+  // `postStartCommand`の`setup-playwright.sh`(`npm ci`の後に実行される)で
+  // 導入する。
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {},
+    "ghcr.io/devcontainers/features/rust:1": {},
+    "ghcr.io/devcontainers/features/node:1": {
+      // CIのnode-version(22)と揃える。
+      "version": "22"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  // ネットワーク遮断(init-firewall.sh)がコンテナ内でiptables/ipsetを
+  // 操作できるようにするための最小権限。
+  "runArgs": ["--cap-add=NET_ADMIN", "--cap-add=NET_RAW"],
+  "remoteUser": "vscode",
+  // 名前付きボリュームは初回マウント時にroot所有で作られてしまうため、
+  // コンテナ作成のたびにvscode所有へ直してからファイアウォールを設定する。
+  // 実際のスクレイピング動作を確認したい等でこの制限が邪魔な場合は、
+  // 末尾の `&& sudo bash .devcontainer/init-firewall.sh` だけ外せば
+  // chownは効かせたまま無制限で起動できる。
+  "postCreateCommand": "sudo chown -R vscode:vscode /commandhistory /usr/local/cargo/registry /home/vscode/.claude /home/vscode/.config/gh ${containerWorkspaceFolder}/target ${containerWorkspaceFolder}/apps/fetchtrove-web-ui/node_modules ${containerWorkspaceFolder}/apps/fetchtrove-web-ui/dist && sudo bash .devcontainer/init-firewall.sh",
+  // コンテナ起動のたびにフロントエンドの依存だけ揃えておく
+  // (Rust側は初回の cargo build/test 実行時に取得される)。
+  // 続けてPlaywright(UIの実機確認・スクリーンショット用)のブラウザ本体と
+  // 実行に必要な共有ライブラリ/日本語フォントを用意する
+  // (`playwright`パッケージ自体は`npm ci`で入るnode_modules配下にあるため、
+  // その後に実行する必要がある)。導入済みなら`setup-playwright.sh`内部で
+  // スキップするため、毎回実行しても起動が大きく遅くなることはない。
+  "postStartCommand": "cd apps/fetchtrove-web-ui && npm ci && bash ../../.devcontainer/setup-playwright.sh",
+  "mounts": [
+    // ボリューム名は旧名のまま(変えると、既存の履歴・キャッシュが空になる)。
+    "source=comic-scraper-bashhistory,target=/commandhistory,type=volume",
+    // Claude CodeがCLAUDE_CONFIG_DIR (~/.claude) に保存する認証トークン・設定・
+    // セッション履歴をコンテナ再構築後も保持する。source名に${devcontainerId}を
+    // 含めることで、他プロジェクトのdevcontainerと状態を共有しないようにする。
+    "source=claude-code-config-${devcontainerId},target=/home/vscode/.claude,type=volume",
+    // GitHub CLI (gh) が `gh auth login` で `~/.config/gh/hosts.yml` に保存する
+    // 認証トークンをコンテナ再構築後も保持する。source名の${devcontainerId}は
+    // 上記claude-code-configと同じ理由(他プロジェクトのdevcontainerと状態を
+    // 共有しないため)。
+    "source=gh-cli-config-${devcontainerId},target=/home/vscode/.config/gh,type=volume",
+    // cargoレジストリキャッシュの置き場所は、rust featureのインストール先
+    // (`CARGO_HOME=/usr/local/cargo`、`~/.cargo`ではない)に合わせている。
+    "source=comic-scraper-cargo-registry,target=/usr/local/cargo/registry,type=volume",
+    // target・node_modules・distはワークスペース(Windowsドライブを9p/drvfs経由で
+    // バインドマウント)の外のnamed volumeに置く。drvfs上ではNTFSの
+    // シンボリックリンク作成制限により`npm ci`がEPERMで失敗し、
+    // ハードリンク作成不可によりcargoのビルドスクリプトリンクも
+    // "Operation not permitted"で失敗する。distも同様にNode(libuv)の
+    // copyfile系syscallがdrvfs上でEPERMになり`vite build`が失敗するため、
+    // ここは`fetchtrove-web`がrust-embedで取り込むだけのビルド中間生成物
+    // として扱い、target同様コンテナ内蔵ボリュームに置く。
+    "source=comic-scraper-cargo-target,target=${containerWorkspaceFolder}/target,type=volume",
+    "source=comic-scraper-web-ui-node-modules,target=${containerWorkspaceFolder}/apps/fetchtrove-web-ui/node_modules,type=volume",
+    "source=comic-scraper-web-ui-dist,target=${containerWorkspaceFolder}/apps/fetchtrove-web-ui/dist,type=volume"
+  ],
+  "containerEnv": {
+    "CARGO_TERM_COLOR": "always",
+    // panic時に常にバックトレースを出す。
+    "RUST_BACKTRACE": "1"
+  },
+  "forwardPorts": [5173, 8787],
+  "portsAttributes": {
+    "5173": { "label": "frontend (vite dev)" },
+    "8787": { "label": "backend (fetchtrove-web)" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+        // フロントエンドはESLint/Prettierではなくoxlint/oxfmt
+        // (package.jsonの`lint`スクリプト、.oxlintrc.json参照)を使うため、
+        // lint・formatともにこの公式拡張でカバーする。
+        "oxc.oxc-vscode",
+        "vitest.explorer",
+        "ms-playwright.playwright",
+        "Anthropic.claude-code"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "editor.formatOnSave": true,
+        // CIの`cargo clippy --workspace --all-targets -- -D warnings`と
+        // 揃えて、エディタ上のインラインエラーもclippy基準にする。
+        "rust-analyzer.check.command": "clippy",
+        "[javascript][javascriptreact][typescript][typescriptreact]": {
+          "editor.defaultFormatter": "oxc.oxc-vscode"
+        }
+      }
+    }
+  }
+}
