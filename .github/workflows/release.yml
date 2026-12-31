@@ -102,6 +102,10 @@ jobs:
           Copy-Item target/release/fetchtrove-web.exe "$pkgDir/"
           Copy-Item target/release/fetchtrove.exe "$pkgDir/"
           Copy-Item target/plugins/*.wasm "$pkgDir/plugins/"
+          # LICENSEがdocs/のライセンス一覧を参照しているので、同じ配置で入れる。
+          New-Item -ItemType Directory -Force -Path "$pkgDir/docs" | Out-Null
+          Copy-Item LICENSE, LICENSE-MIT, LICENSE-APACHE "$pkgDir/"
+          Copy-Item docs/THIRD-PARTY-LICENSES-*.md "$pkgDir/docs/"
 
           $readme = @"
           FetchTrove (Windows配布版)
