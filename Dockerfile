@@ -47,7 +47,7 @@ RUN mkdir -p ./plugins
 COPY --from=rust-builder /app/plugins/*.wasm ./plugins/
 
 # DB/ログ/初回セットアップURL/収集物は/data配下にまとめ、
-# docker-compose側でボリューム永続化する(README「環境変数」参照)。
+# docker-compose側でボリューム永続化する(docs/configuration.md参照)。
 ENV FETCHTROVE_DATA_DIR=/data
 ENV FETCHTROVE_PLUGINS_DIR=/app/plugins
 ENV FETCHTROVE_LIBRARY_ROOTS=/data/output
