@@ -1455,7 +1455,7 @@ dependencies = [
 
 [[package]]
 name = "fetchtrove"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "anyhow",
  "clap",
@@ -1485,7 +1485,7 @@ dependencies = [
 
 [[package]]
 name = "fetchtrove-web"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "anyhow",
  "argon2",
@@ -3526,7 +3526,7 @@ dependencies = [
 
 [[package]]
 name = "scraper-generic"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "extism-pdk",
  "scraper-plugin-protocol",
@@ -3547,7 +3547,7 @@ dependencies = [
 
 [[package]]
 name = "scraper-test-fixture"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "extism-pdk",
  "scraper-plugin-protocol",
