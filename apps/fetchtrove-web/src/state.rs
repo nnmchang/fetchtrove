@@ -12,6 +12,7 @@ use crate::external_downloads::ExternalDownloads;
 use crate::library_rescan::LibraryRescanRuntime;
 use crate::library_roots::LibraryRoots;
 use crate::login_rate_limit::LoginRateLimiter;
+use crate::sso::PendingLogins;
 use crate::task_runtime::TaskRuntime;
 use crate::tools_runtime::ToolsRuntime;
 
@@ -58,4 +59,6 @@ pub struct AppState {
     /// 削除した作品の、再収集しないURL([`crate::blocked_urls`]参照)。実行中のタスクも
     /// 1件ごとに見るため、メモリ上の写しを共有する。
     pub blocked_urls: Arc<BlockedUrls>,
+    /// 認証サーバーの画面へ送り出した、途中のSSOログイン([`crate::sso`]参照)。
+    pub sso_pending: Arc<PendingLogins>,
 }

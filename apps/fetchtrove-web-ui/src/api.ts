@@ -30,6 +30,10 @@ import type {
   SortKey,
   SortOrder,
   SourceGroup,
+  AccountSso,
+  SsoInfo,
+  SsoSettings,
+  UpdateSsoSettings,
   Theme,
   ToolId,
   DomainRule,
@@ -99,6 +103,45 @@ export function logout(): Promise<void> {
 /** 現在のログインユーザーを取得する。未ログインなら401(呼び出し元でcatchする)。 */
 export function me(): Promise<CurrentUser> {
   return apiFetch('/api/auth/me').then((res) => asJson<CurrentUser>(res))
+}
+
+async function asVoid(res: Response): Promise<void> {
+  if (!res.ok) throw new ApiError((await res.text().catch(() => '')) || `HTTP ${res.status}`, res.status)
+}
+
+export function getSsoInfo(): Promise<SsoInfo> {
+  return apiFetch('/api/auth/sso').then((res) => asJson<SsoInfo>(res))
+}
+
+/** SSOの認証を始め、開く認証画面のURLを受け取る。`link`なら、今のアカウントとの連携。 */
+export function startSso(link: boolean, returnTo: string): Promise<string> {
+  return apiFetch(link ? '/api/account/sso/link' : '/api/auth/sso/start', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ origin: window.location.origin, returnTo }),
+  })
+    .then((res) => asJson<{ url: string }>(res))
+    .then(({ url }) => url)
+}
+
+export function getAccountSso(): Promise<AccountSso> {
+  return apiFetch('/api/account/sso').then((res) => asJson<AccountSso>(res))
+}
+
+export function unlinkSso(): Promise<void> {
+  return apiFetch('/api/account/sso', { method: 'DELETE' }).then(asVoid)
+}
+
+export function getSsoSettings(): Promise<SsoSettings> {
+  return apiFetch('/api/admin/sso').then((res) => asJson<SsoSettings>(res))
+}
+
+export function updateSsoSettings(settings: UpdateSsoSettings): Promise<void> {
+  return apiFetch('/api/admin/sso', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(settings),
+  }).then(asVoid)
 }
 
 export function changePassword(currentPassword: string, newPassword: string): Promise<void> {

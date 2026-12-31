@@ -17,6 +17,7 @@ pub mod plugins;
 pub mod series;
 pub mod setup;
 pub mod sites;
+pub mod sso;
 pub mod task_events;
 pub mod tasks;
 pub mod tools;

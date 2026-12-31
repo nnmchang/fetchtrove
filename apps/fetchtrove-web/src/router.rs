@@ -15,6 +15,14 @@ pub fn build_api_router(state: AppState) -> Router {
         .route("/auth/logout", post(handlers::auth::logout))
         .route("/auth/me", get(handlers::auth::me))
         .route("/auth/stop-impersonate", post(handlers::auth::stop_impersonate))
+        .route("/auth/sso", get(handlers::sso::info))
+        .route("/auth/sso/start", post(handlers::sso::start))
+        .route("/auth/sso/callback", get(handlers::sso::callback))
+        .route(
+            "/account/sso",
+            get(handlers::sso::account_status).delete(handlers::sso::unlink),
+        )
+        .route("/account/sso/link", post(handlers::sso::link))
         .route("/account/password", put(handlers::account::change_password))
         .route("/account/theme", put(handlers::account::set_theme))
         .route(
@@ -55,6 +63,10 @@ pub fn build_api_router(state: AppState) -> Router {
         .route(
             "/admin/settings",
             get(handlers::app_settings::get_settings).put(handlers::app_settings::update_settings),
+        )
+        .route(
+            "/admin/sso",
+            get(handlers::sso::get_settings).put(handlers::sso::update_settings),
         )
         .route("/admin/tools", get(handlers::tools::list))
         .route("/admin/tools/settings", put(handlers::tools::update_settings))
@@ -267,6 +279,7 @@ pub(crate) mod tests {
             ))),
             external_downloads: Arc::new(crate::external_downloads::ExternalDownloads::new()),
             blocked_urls,
+            sso_pending: Arc::default(),
         }
     }
 
@@ -278,7 +291,7 @@ pub(crate) mod tests {
         Request::builder().uri(uri).body(Body::empty()).unwrap()
     }
 
-    fn get_with_cookie(uri: &str, token: &str) -> Request<Body> {
+    pub(crate) fn get_with_cookie(uri: &str, token: &str) -> Request<Body> {
         Request::builder()
             .uri(uri)
             .header("cookie", format!("{}={token}", crate::auth::SESSION_COOKIE))
@@ -1508,7 +1521,7 @@ pub(crate) mod tests {
     }
 
     /// リクエストを送り、ステータスと本文(JSONなら値、そうでなければ文字列)を返す。
-    async fn send(app: &Router, req: Request<Body>) -> (StatusCode, serde_json::Value) {
+    pub(crate) async fn send(app: &Router, req: Request<Body>) -> (StatusCode, serde_json::Value) {
         let resp = app.clone().oneshot(req).await.unwrap();
         let status = resp.status();
         let bytes = axum::body::to_bytes(resp.into_body(), usize::MAX).await.unwrap();

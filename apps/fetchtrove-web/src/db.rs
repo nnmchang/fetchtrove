@@ -730,6 +730,34 @@ async fn init_schema(db: &Db) -> Result<(), DbErr> {
     )
     .await?;
 
+    // SSO(OpenID Connect)の設定(1行だけ)と、外部のアカウントとの連携(`sso.rs`)。
+    exec(
+        db,
+        "CREATE TABLE IF NOT EXISTS sso_settings (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            enabled INTEGER NOT NULL,
+            display_name TEXT NOT NULL,
+            issuer TEXT NOT NULL,
+            client_id TEXT NOT NULL,
+            client_secret TEXT NOT NULL,
+            auto_create INTEGER NOT NULL
+        )",
+    )
+    .await?;
+    exec(
+        db,
+        "CREATE TABLE IF NOT EXISTS sso_identities (
+            issuer TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            label TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY (issuer, subject),
+            UNIQUE (issuer, user_id)
+        )",
+    )
+    .await?;
+
     Ok(())
 }
 
