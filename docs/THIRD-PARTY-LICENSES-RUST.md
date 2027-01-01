@@ -4,11 +4,11 @@
 
 - 生成コマンド: `scripts/update-third-party-licenses.sh`(内部で `cargo license --json --avoid-dev-deps` を実行)
 - 生成対象: `Cargo.lock` 解決時点の全依存(通常の依存のみ。dev-dependenciesは除く)
-- 対象crate数: 579
+- 対象crate数: 629
 
 ## ライセンス別クレート一覧
 
-### Apache-2.0 OR MIT(311件)
+### Apache-2.0 OR MIT(350件)
 
 | crate | version | author | repository |
 |---|---|---|---|
@@ -29,6 +29,7 @@
 | async-trait | 0.1.92 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/async-trait |
 | atomic-waker | 1.1.2 | Stjepan Glavina <stjepang@gmail.com>\|Contributors to futures-rs | https://github.com/smol-rs/atomic-waker |
 | autocfg | 1.5.1 | Josh Stone <cuviper@gmail.com> | https://github.com/cuviper/autocfg |
+| base16ct | 1.0.0 | RustCrypto Developers | https://github.com/RustCrypto/formats |
 | base64 | 0.22.1 | Marshall Pierce <marshall@mpierce.org> | https://github.com/marshallpierce/rust-base64 |
 | base64 | 0.23.1 | Marshall Pierce <marshall@mpierce.org> | https://github.com/marshallpierce/rust-base64 |
 | base64ct | 1.8.3 | RustCrypto Developers | https://github.com/RustCrypto/formats |
@@ -38,6 +39,7 @@
 | block-buffer | 0.12.1 | RustCrypto Developers | https://github.com/RustCrypto/utils |
 | bon | 3.10.3 | - | https://github.com/elastio/bon |
 | bon-macros | 3.10.3 | - | https://github.com/elastio/bon |
+| bs58 | 0.5.1 | - | https://github.com/Nullus157/bs58-rs |
 | bumpalo | 3.20.3 | Nick Fitzgerald <fitzgen@gmail.com> | https://github.com/fitzgen/bumpalo |
 | cc | 1.4.5 | - | https://github.com/rust-lang/cc-rs |
 | cfg-if | 1.0.4 | Alex Crichton <alex@alexcrichton.com> | https://github.com/rust-lang/cfg-if |
@@ -47,15 +49,18 @@
 | clap_builder | 4.6.6 | - | https://github.com/clap-rs/clap |
 | clap_derive | 4.6.4 | - | https://github.com/clap-rs/clap |
 | clap_lex | 1.1.0 | - | https://github.com/clap-rs/clap |
+| cmov | 0.5.4 | RustCrypto Developers | https://github.com/RustCrypto/utils |
 | cobs | 0.3.0 | Allen Welkie <>\|James Munns <james@onevariable.com> | https://github.com/jamesmunns/cobs.rs |
 | colorchoice | 1.0.5 | - | https://github.com/rust-cli/anstyle.git |
 | compression-codecs | 0.4.40 | Wim Looman <wim@nemo157.com>\|Allen Bui <fairingrey@gmail.com> | https://github.com/Nullus157/async-compression |
 | compression-core | 0.4.33 | Wim Looman <wim@nemo157.com>\|Allen Bui <fairingrey@gmail.com> | https://github.com/Nullus157/async-compression |
+| const-oid | 0.9.6 | RustCrypto Developers | https://github.com/RustCrypto/formats/tree/master/const-oid |
 | const-oid | 0.10.2 | RustCrypto Developers | https://github.com/RustCrypto/formats |
 | cookie | 0.18.2 | Sergio Benitez <sb@sergio.bz>\|Alex Crichton <alex@alexcrichton.com> | https://github.com/SergioBenitez/cookie-rs |
 | core-foundation-sys | 0.8.7 | The Servo Project Developers | https://github.com/servo/core-foundation-rs |
 | core_detect | 1.0.0 | Thom Chiovoloni <chiovolonit@gmail.com> | https://github.com/thomcc/core_detect |
 | cpp_demangle | 0.4.5 | Nick Fitzgerald <fitzgen@gmail.com>\|Jim Blandy <jimb@red-bean.com>\|Kyle Huey <khuey@kylehuey.com> | https://github.com/gimli-rs/cpp_demangle |
+| cpubits | 0.1.1 | RustCrypto Developers | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.2.17 | RustCrypto Developers | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.3.1 | RustCrypto Developers | https://github.com/RustCrypto/utils |
 | crc | 3.4.0 | Rui Hu <code@mrhooray.com>\|Akhil Velagapudi <4@4khil.com> | https://github.com/mrhooray/crc-rs.git |
@@ -66,8 +71,13 @@
 | crossbeam-epoch | 0.9.21 | - | https://github.com/crossbeam-rs/crossbeam |
 | crossbeam-queue | 0.3.14 | - | https://github.com/crossbeam-rs/crossbeam |
 | crossbeam-utils | 0.8.23 | - | https://github.com/crossbeam-rs/crossbeam |
+| crypto-bigint | 0.7.12 | RustCrypto Developers | https://github.com/RustCrypto/crypto-bigint |
 | crypto-common | 0.1.7 | RustCrypto Developers | https://github.com/RustCrypto/traits |
 | crypto-common | 0.2.2 | RustCrypto Developers | https://github.com/RustCrypto/traits |
+| ctutils | 0.4.9 | RustCrypto Developers | https://github.com/RustCrypto/utils |
+| curve25519-dalek-derive | 0.1.1 | - | https://github.com/dalek-cryptography/curve25519-dalek |
+| der | 0.7.10 | RustCrypto Developers | https://github.com/RustCrypto/formats/tree/master/der |
+| der | 0.8.3 | RustCrypto Developers | https://github.com/RustCrypto/formats |
 | deranged | 0.5.8 | Jacob Pratt <jacob@jhpratt.dev> | https://github.com/jhpratt/deranged |
 | derive-where | 1.6.1 | - | https://github.com/ModProg/derive-where |
 | derive_arbitrary | 1.4.2 | The Rust-Fuzz Project Developers\|Nick Fitzgerald <fitzgen@gmail.com>\|Manish Goregaokar <manishsmail@gmail.com>\|Andre Bogus <bogusandre@gmail.com>\|Corey Farwell <coreyf@rwell.org> | https://github.com/rust-fuzz/arbitrary |
@@ -78,7 +88,11 @@
 | displaydoc | 0.2.7 | Jane Lusby <jlusby@yaah.dev> | https://github.com/yaahc/displaydoc |
 | downcast-rs | 2.0.2 | - | https://github.com/marcianx/downcast-rs |
 | dtoa | 1.0.11 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/dtoa |
+| dyn-clone | 1.0.20 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/dyn-clone |
+| ecdsa | 0.17.1 | RustCrypto Developers | https://github.com/RustCrypto/signatures |
+| ed25519 | 3.0.0 | RustCrypto Developers | https://github.com/RustCrypto/signatures |
 | either | 1.18.0 | - | https://github.com/rayon-rs/either |
+| elliptic-curve | 0.14.3 | RustCrypto Developers | https://github.com/RustCrypto/traits |
 | embedded-io | 0.4.0 | - | https://github.com/embassy-rs/embedded-io |
 | embedded-io | 0.6.1 | - | https://github.com/rust-embedded/embedded-hal |
 | encode_unicode | 1.0.0 | Torbjørn Birch Moltu <t.b.moltu@lyse.net> | https://github.com/tormol/encode_unicode |
@@ -89,16 +103,15 @@
 | fastrand | 2.5.0 | Stjepan Glavina <stjepang@gmail.com> | https://github.com/smol-rs/fastrand |
 | fd-lock | 4.0.4 | Yoshua Wuyts <yoshuawuyts@gmail.com> | https://github.com/yoshuawuyts/fd-lock |
 | fdeflate | 0.3.7 | The image-rs Developers | https://github.com/image-rs/fdeflate |
+| ff | 0.14.0 | Sean Bowe <ewillbefull@gmail.com>\|Jack Grigg <thestr4d@gmail.com> | https://github.com/zkcrypto/ff |
 | filetime | 0.2.29 | Alex Crichton <alex@alexcrichton.com> | https://github.com/alexcrichton/filetime |
 | find-msvc-tools | 0.1.12 | - | https://github.com/rust-lang/cc-rs |
-| fixedbitset | 0.4.2 | bluss | https://github.com/petgraph/fixedbitset |
 | flate2 | 1.1.10 | Alex Crichton <alex@alexcrichton.com>\|Josh Triplett <josh@joshtriplett.org> | https://github.com/rust-lang/flate2-rs |
 | flume | 0.12.0 | Joshua Barretto <joshua.s.barretto@gmail.com> | https://github.com/zesterer/flume |
 | fnv | 1.0.7 | Alex Crichton <alex@alexcrichton.com> | https://github.com/servo/rust-fnv |
 | form_urlencoded | 1.2.2 | The rust-url developers | https://github.com/servo/rust-url |
 | fs4 | 0.13.1 | Dan Burkert <dan@danburkert.com>\|Al Liu <scygliu1@gmail.com> | https://github.com/al8n/fs4-rs |
 | futf | 0.1.5 | Keegan McAllister <kmcallister@mozilla.com> | https://github.com/servo/futf |
-| futures | 0.3.34 | - | https://github.com/rust-lang/futures-rs |
 | futures-channel | 0.3.34 | - | https://github.com/rust-lang/futures-rs |
 | futures-core | 0.3.34 | - | https://github.com/rust-lang/futures-rs |
 | futures-executor | 0.3.34 | - | https://github.com/rust-lang/futures-rs |
@@ -109,7 +122,6 @@
 | futures-task | 0.3.34 | - | https://github.com/rust-lang/futures-rs |
 | futures-util | 0.3.34 | - | https://github.com/rust-lang/futures-rs |
 | fxhash | 0.2.1 | cbreeden <github@u.breeden.cc> | https://github.com/cbreeden/fxhash |
-| fxprof-processed-profile | 0.8.1 | Markus Stange <mstange.moz@gmail.com> | https://github.com/mstange/samply/ |
 | getopts | 0.2.24 | The Rust Project Developers | https://github.com/rust-lang/getopts |
 | getrandom | 0.2.17 | The Rand Project Developers | https://github.com/rust-random/getrandom |
 | getrandom | 0.3.4 | The Rand Project Developers | https://github.com/rust-random/getrandom |
@@ -117,12 +129,16 @@
 | gif | 0.14.2 | The image-rs Developers | https://github.com/image-rs/image-gif |
 | gimli | 0.33.0 | - | https://github.com/gimli-rs/gimli |
 | glob | 0.3.4 | The Rust Project Developers | https://github.com/rust-lang/glob |
+| group | 0.14.0 | Sean Bowe <ewillbefull@gmail.com>\|Jack Grigg <jack@z.cash> | https://github.com/zkcrypto/group |
+| hashbrown | 0.12.3 | Amanieu d'Antras <amanieu@gmail.com> | https://github.com/rust-lang/hashbrown |
 | hashbrown | 0.16.1 | Amanieu d'Antras <amanieu@gmail.com> | https://github.com/rust-lang/hashbrown |
 | hashbrown | 0.17.1 | - | https://github.com/rust-lang/hashbrown |
 | hashlink | 0.11.1 | - | https://github.com/djc/hashlink |
 | heck | 0.4.1 | Without Boats <woboats@gmail.com> | https://github.com/withoutboats/heck |
 | heck | 0.5.0 | - | https://github.com/withoutboats/heck |
 | hex | 0.4.3 | KokaKiwi <kokakiwi@kokakiwi.net> | https://github.com/KokaKiwi/rust-hex |
+| hmac | 0.12.1 | RustCrypto Developers | https://github.com/RustCrypto/MACs |
+| hmac | 0.13.0 | RustCrypto Developers | https://github.com/RustCrypto/MACs |
 | html5ever | 0.27.0 | The html5ever Project Developers | https://github.com/servo/html5ever |
 | http | 1.5.0 | Alex Crichton <alex@alexcrichton.com>\|Carl Lerche <me@carllerche.com>\|Sean McArthur <sean@seanmonstar.com> | https://github.com/hyperium/http |
 | httparse | 1.10.1 | Sean McArthur <sean@seanmonstar.com> | https://github.com/seanmonstar/httparse |
@@ -136,6 +152,7 @@
 | idna_adapter | 1.2.2 | The rust-url developers | https://github.com/hsivonen/idna_adapter |
 | image | 0.25.10 | The image-rs Developers | https://github.com/image-rs/image |
 | image-webp | 0.2.4 | - | https://github.com/image-rs/image-webp |
+| indexmap | 1.9.3 | - | https://github.com/bluss/indexmap |
 | indexmap | 2.14.2 | - | https://github.com/indexmap-rs/indexmap |
 | inventory | 0.3.25 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/inventory |
 | ipnet | 2.12.2 | Kris Price <kris@krisprice.nz> | https://github.com/krisprice/ipnet |
@@ -163,27 +180,40 @@
 | multiversion | 0.8.0 | Caleb Zulawski <caleb.zulawski@gmail.com> | https://github.com/calebzulawski/multiversion |
 | multiversion-macros | 0.8.0 | Caleb Zulawski <caleb.zulawski@gmail.com> | https://github.com/calebzulawski/multiversion |
 | multiversion_no_op | 1.0.0 | Henri Sivonen <hsivonen@hsivonen.fi> | https://github.com/hsivonen/multiversion_no_op |
+| num-bigint-dig | 0.8.6 | dignifiedquire <dignifiedquire@gmail.com>\|The Rust Project Developers | https://github.com/dignifiedquire/num-bigint |
 | num-conv | 0.2.2 | Jacob Pratt <jacob@jhpratt.dev> | https://github.com/jhpratt/num-conv |
+| num-integer | 0.1.47 | The Rust Project Developers | https://github.com/rust-num/num-integer |
+| num-iter | 0.1.46 | The Rust Project Developers | https://github.com/rust-num/num-iter |
 | num-traits | 0.2.19 | The Rust Project Developers | https://github.com/rust-num/num-traits |
+| oauth2 | 5.1.0 | Alex Crichton <alex@alexcrichton.com>\|Florin Lipan <florinlipan@gmail.com>\|David A. Ramos <ramos@cs.stanford.edu> | https://github.com/ramosbugs/oauth2-rs |
 | object | 0.38.1 | - | https://github.com/gimli-rs/object |
 | once_cell | 1.21.4 | Aleksey Kladov <aleksey.kladov@gmail.com> | https://github.com/matklad/once_cell |
 | once_cell_polyfill | 1.70.2 | - | https://github.com/polyfill-rs/once_cell_polyfill |
 | oneshot | 0.1.13 | Linus Färnstrand <faern@faern.net> | https://github.com/faern/oneshot |
+| p256 | 0.14.0 | RustCrypto Developers | https://github.com/RustCrypto/elliptic-curves |
+| p384 | 0.14.0 | RustCrypto Developers\|Frank Denis <github@pureftpd.org> | https://github.com/RustCrypto/elliptic-curves |
 | parking | 2.2.1 | Stjepan Glavina <stjepang@gmail.com>\|The Rust Project Developers | https://github.com/smol-rs/parking |
 | parking_lot | 0.12.5 | Amanieu d'Antras <amanieu@gmail.com> | https://github.com/Amanieu/parking_lot |
 | parking_lot_core | 0.9.12 | Amanieu d'Antras <amanieu@gmail.com> | https://github.com/Amanieu/parking_lot |
 | password-hash | 0.5.0 | RustCrypto Developers | https://github.com/RustCrypto/traits/tree/master/password-hash |
+| pem-rfc7468 | 0.7.0 | RustCrypto Developers | https://github.com/RustCrypto/formats/tree/master/pem-rfc7468 |
+| pem-rfc7468 | 1.0.0 | RustCrypto Developers | https://github.com/RustCrypto/formats |
 | percent-encoding | 2.3.2 | The rust-url developers | https://github.com/servo/rust-url/ |
-| petgraph | 0.6.5 | bluss\|mitchmindtree | https://github.com/petgraph/petgraph |
 | pin-project-lite | 0.2.17 | - | https://github.com/taiki-e/pin-project-lite |
+| pkcs1 | 0.7.5 | RustCrypto Developers | https://github.com/RustCrypto/formats/tree/master/pkcs1 |
+| pkcs8 | 0.10.2 | RustCrypto Developers | https://github.com/RustCrypto/formats/tree/master/pkcs8 |
+| pkcs8 | 0.11.0 | RustCrypto Developers | https://github.com/RustCrypto/formats |
 | pkg-config | 0.3.34 | Alex Crichton <alex@alexcrichton.com> | https://github.com/rust-lang/pkg-config-rs |
 | pluralizer | 0.5.0 | Kenneth Gómez <kennethgomezfdz@gmail.com> | https://github.com/KennethGomez/pluralizer |
 | png | 0.18.1 | The image-rs Developers | https://github.com/image-rs/image-png |
 | portable-atomic | 1.15.0 | - | https://github.com/taiki-e/portable-atomic |
+| portable-atomic-util | 0.2.8 | - | https://github.com/taiki-e/portable-atomic-util |
 | postcard | 1.1.3 | James Munns <james@onevariable.com> | https://github.com/jamesmunns/postcard |
 | powerfmt | 0.2.0 | Jacob Pratt <jacob@jhpratt.dev> | https://github.com/jhpratt/powerfmt |
 | ppv-lite86 | 0.2.21 | The CryptoCorrosion Contributors | https://github.com/cryptocorrosion/cryptocorrosion |
 | prettyplease | 0.3.0 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/prettyplease |
+| primefield | 0.14.0 | RustCrypto Developers | https://github.com/RustCrypto/elliptic-curves |
+| primeorder | 0.14.0 | RustCrypto Developers | https://github.com/RustCrypto/elliptic-curves |
 | proc-macro-crate | 3.5.0 | Bastian Köcher <git@kchr.de> | https://github.com/bkchr/proc-macro-crate |
 | proc-macro-utils | 0.10.0 | - | https://github.com/ModProg/proc-macro-utils |
 | proc-macro2 | 1.0.107 | David Tolnay <dtolnay@gmail.com>\|Alex Crichton <alex@alexcrichton.com> | https://github.com/dtolnay/proc-macro2 |
@@ -201,14 +231,17 @@
 | rand_core | 0.9.5 | The Rand Project Developers\|The Rust Project Developers | https://github.com/rust-random/rand |
 | rand_core | 0.10.1 | The Rand Project Developers | https://github.com/rust-random/rand_core |
 | rand_pcg | 0.10.2 | The Rand Project Developers | https://github.com/rust-random/rngs |
-| rand_xoshiro | 0.6.0 | The Rand Project Developers | https://github.com/rust-random/rngs |
 | rangemap | 1.8.0 | Jeff Parsons <jeff@parsons.io> | https://github.com/jeffparsons/rangemap |
 | rayon | 1.12.0 | - | https://github.com/rayon-rs/rayon |
 | rayon-core | 1.13.0 | - | https://github.com/rayon-rs/rayon |
+| ref-cast | 1.0.27 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/ref-cast |
+| ref-cast-impl | 1.0.27 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/ref-cast |
 | regex | 1.13.1 | The Rust Project Developers\|Andrew Gallant <jamslam@gmail.com> | https://github.com/rust-lang/regex |
 | regex-automata | 0.4.18 | The Rust Project Developers\|Andrew Gallant <jamslam@gmail.com> | https://github.com/rust-lang/regex |
 | regex-syntax | 0.8.11 | The Rust Project Developers\|Andrew Gallant <jamslam@gmail.com> | https://github.com/rust-lang/regex |
 | reqwest | 0.12.28 | Sean McArthur <sean@seanmonstar.com> | https://github.com/seanmonstar/reqwest |
+| rfc6979 | 0.6.0 | RustCrypto Developers | https://github.com/RustCrypto/signatures |
+| rsa | 0.9.10 | RustCrypto Developers\|dignifiedquire <dignifiedquire@gmail.com> | https://github.com/RustCrypto/RSA |
 | rustc-demangle | 0.1.28 | Alex Crichton <alex@alexcrichton.com> | https://github.com/rust-lang/rustc-demangle |
 | rustc-hash | 2.1.3 | The Rust Project Developers | https://github.com/rust-lang/rustc-hash |
 | rustc_version | 0.4.1 | - | https://github.com/djc/rustc-version-rs |
@@ -222,26 +255,34 @@
 | sea-query-sqlx | 0.9.1 | Valentin Tolmer <valentin@tolmer.fr>\|Ivan Krivosheev <py.krivosheev@gmail.com> | https://github.com/SeaQL/sea-query |
 | sea-schema | 0.18.1 | Chris Tsang <tyt2y7@gmail.com> | https://github.com/SeaQL/sea-schema |
 | sea-schema-derive | 0.3.0 | Chris Tsang <tyt2y7@gmail.com> | https://github.com/SeaQL/sea-schema |
+| sec1 | 0.8.1 | RustCrypto Developers | https://github.com/RustCrypto/formats |
 | semver | 1.0.28 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/semver |
 | serde | 1.0.229 | Erick Tryzelaar <erick.tryzelaar@gmail.com>\|David Tolnay <dtolnay@gmail.com> | https://github.com/serde-rs/serde |
 | serde_core | 1.0.229 | Erick Tryzelaar <erick.tryzelaar@gmail.com>\|David Tolnay <dtolnay@gmail.com> | https://github.com/serde-rs/serde |
 | serde_derive | 1.0.229 | Erick Tryzelaar <erick.tryzelaar@gmail.com>\|David Tolnay <dtolnay@gmail.com> | https://github.com/serde-rs/serde |
 | serde_json | 1.0.151 | Erick Tryzelaar <erick.tryzelaar@gmail.com>\|David Tolnay <dtolnay@gmail.com> | https://github.com/serde-rs/json |
 | serde_path_to_error | 0.1.20 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/path-to-error |
+| serde_plain | 1.0.2 | Armin Ronacher <armin.ronacher@active-4.com> | https://github.com/mitsuhiko/serde-plain |
 | serde_spanned | 1.1.1 | - | https://github.com/toml-rs/toml |
 | serde_urlencoded | 0.7.1 | Anthony Ramine <n.oxyde@gmail.com> | https://github.com/nox/serde_urlencoded |
-| serde_yaml | 0.9.34+deprecated | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/serde-yaml |
+| serde_with | 3.25.0 | Jonas Bushart\|Marcin Kaźmierczak | https://github.com/jonasbb/serde_with/ |
+| serde_with_macros | 3.25.0 | Jonas Bushart | https://github.com/jonasbb/serde_with/ |
+| serdect | 0.4.3 | RustCrypto Developers | https://github.com/RustCrypto/formats |
 | servo_arc | 0.3.0 | The Servo Project Developers | https://github.com/servo/servo |
 | sha1 | 0.10.7 | RustCrypto Developers | https://github.com/RustCrypto/hashes |
 | sha2 | 0.10.9 | RustCrypto Developers | https://github.com/RustCrypto/hashes |
 | sha2 | 0.11.0 | RustCrypto Developers | https://github.com/RustCrypto/hashes |
 | shlex | 2.0.1 | comex <comexk@gmail.com>\|Fenhl <fenhl@fenhl.net>\|Adrian Taylor <adetaylor@chromium.org>\|Alex Touchet <alextouchet@outlook.com>\|Daniel Parks <dp+git@oxidized.org>\|Garrett Berg <googberg@gmail.com> | https://github.com/comex/rust-shlex |
 | signal-hook-registry | 1.4.8 | Michal 'vorner' Vaner <vorner@vorner.cz>\|Masaki Hara <ackie.h.gmai@gmail.com> | https://github.com/vorner/signal-hook |
+| signature | 2.2.0 | RustCrypto Developers | https://github.com/RustCrypto/traits/tree/master/signature |
+| signature | 3.0.0 | RustCrypto Developers | https://github.com/RustCrypto/traits |
 | simdutf8 | 0.1.5 | Hans Kratz <hans@appfour.com> | https://github.com/rusticstuff/simdutf8 |
 | siphasher | 0.3.11 | Frank Denis <github@pureftpd.org> | https://github.com/jedisct1/rust-siphash |
 | siphasher | 1.0.3 | Frank Denis <github@pureftpd.org> | https://github.com/jedisct1/rust-siphash |
 | smallvec | 1.16.0 | The Servo Project Developers | https://github.com/servo/rust-smallvec |
 | socket2 | 0.6.5 | Alex Crichton <alex@alexcrichton.com>\|Thomas de Zeeuw <thomasdezeeuw@gmail.com> | https://github.com/rust-lang/socket2 |
+| spki | 0.7.3 | RustCrypto Developers | https://github.com/RustCrypto/formats/tree/master/spki |
+| spki | 0.8.1 | RustCrypto Developers | https://github.com/RustCrypto/formats |
 | sqlx | 0.9.0 | Ryan Leckey <leckey.ryan@gmail.com>\|Austin Bonander <austin.bonander@gmail.com>\|Chloe Ross <orangesnowfox@gmail.com>\|Daniel Akhterov <akhterovd@gmail.com> | https://github.com/launchbadge/sqlx |
 | sqlx-core | 0.9.0 | Ryan Leckey <leckey.ryan@gmail.com>\|Austin Bonander <austin.bonander@gmail.com>\|Chloe Ross <orangesnowfox@gmail.com>\|Daniel Akhterov <akhterovd@gmail.com> | https://github.com/launchbadge/sqlx |
 | sqlx-macros | 0.9.0 | Ryan Leckey <leckey.ryan@gmail.com>\|Austin Bonander <austin.bonander@gmail.com>\|Chloe Ross <orangesnowfox@gmail.com>\|Daniel Akhterov <akhterovd@gmail.com> | https://github.com/launchbadge/sqlx |
@@ -319,9 +360,10 @@
 | windows_x86_64_gnu | 0.52.6 | Microsoft | https://github.com/microsoft/windows-rs |
 | windows_x86_64_gnullvm | 0.52.6 | Microsoft | https://github.com/microsoft/windows-rs |
 | windows_x86_64_msvc | 0.52.6 | Microsoft | https://github.com/microsoft/windows-rs |
+| wnaf | 0.14.1 | RustCrypto Developers | https://github.com/RustCrypto/elliptic-curves |
 | zeroize | 1.9.0 | The RustCrypto Project Developers | https://github.com/RustCrypto/utils |
 
-### MIT(113件)
+### MIT(117件)
 
 | crate | version | author | repository |
 |---|---|---|---|
@@ -369,12 +411,14 @@
 | measure_time | 0.9.0 | Pascal Seitz <pascal.seitz@gmail.com> | https://github.com/PSeitz/rust_measure_time |
 | mime_guess | 2.0.5 | Austin Bonander <austin.bonander@gmail.com> | https://github.com/abonander/mime_guess |
 | mio | 1.2.3 | Carl Lerche <me@carllerche.com>\|Thomas de Zeeuw <thomasdezeeuw@gmail.com>\|Tokio Contributors <team@tokio.rs> | https://github.com/tokio-rs/mio |
+| multer | 3.1.0 | Rousan Ali <hello@rousan.io> | https://github.com/rwf2/multer |
 | murmurhash32 | 0.4.0 | Paul Masurel <paul.masurel@gmail.com> | https://github.com/quickwit-inc/murmurhash32 |
 | new_debug_unreachable | 1.0.6 | Matt Brubeck <mbrubeck@limpet.net>\|Jonathan Reem <jonathan.reem@gmail.com> | https://github.com/mbrubeck/rust-debug-unreachable |
-| multer | 3.1.0 | Rousan Ali <hello@rousan.io> | https://github.com/rwf2/multer |
 | nom | 7.1.3 | contact@geoffroycouprie.com | https://github.com/Geal/nom |
 | nu-ansi-term | 0.50.3 | ogham@bsago.me\|Ryan Scheel (Havvy) <ryan.havvy@gmail.com>\|Josh Triplett <josh@joshtriplett.org>\|The Nushell Project Developers | https://github.com/nushell/nu-ansi-term |
 | number_prefix | 0.4.0 | Benjamin Sago <ogham@bsago.me> | https://github.com/ogham/rust-number-prefix |
+| openidconnect | 4.1.0 | David A. Ramos <ramos@cs.stanford.edu> | https://github.com/ramosbugs/openidconnect-rs |
+| ordered-float | 2.10.1 | Jonathan Reem <jonathan.reem@gmail.com>\|Matt Brubeck <mbrubeck@limpet.net> | https://github.com/reem/rust-ordered-float |
 | ordered-float | 4.6.0 | Jonathan Reem <jonathan.reem@gmail.com>\|Matt Brubeck <mbrubeck@limpet.net> | https://github.com/reem/rust-ordered-float |
 | ordered-float | 5.5.1 | Jonathan Reem <jonathan.reem@gmail.com>\|Matt Brubeck <mbrubeck@limpet.net> | https://github.com/reem/rust-ordered-float |
 | ownedbytes | 0.9.0 | Paul Masurel <paul@quickwit.io>\|Pascal Seitz <pascal@quickwit.io> | https://github.com/quickwit-oss/tantivy |
@@ -396,8 +440,11 @@
 | rust-embed | 8.12.0 | pyrossh | https://pyrossh.dev/repos/rust-embed |
 | rust-embed-impl | 8.12.0 | pyrossh | https://pyrossh.dev/repos/rust-embed |
 | rust-embed-utils | 8.12.0 | pyrossh | https://pyrossh.dev/repos/rust-embed |
+| schemars | 0.9.0 | Graham Esau <gesau@hotmail.co.uk> | https://github.com/GREsau/schemars |
+| schemars | 1.2.3 | Graham Esau <gesau@hotmail.co.uk> | https://github.com/GREsau/schemars |
 | sea-bae | 0.2.2 | David Pedersen <david.pdrsn@gmail.com> | https://github.com/SeaQL/sea-bae.git |
 | serde-tuple-vec-map | 1.0.1 | David Ross <daboross@daboross.net> | https://github.com/daboross/serde-tuple-vec-map/ |
+| serde-value | 0.7.0 | arcnmx | https://github.com/arcnmx/serde-value |
 | sharded-slab | 0.1.7 | Eliza Weisman <eliza@buoyant.io> | https://github.com/hawkw/sharded-slab |
 | simd-adler32 | 0.3.10 | Marvin Countryman <me@maar.vin> | https://github.com/mcountryman/simd-adler32 |
 | slab | 0.4.12 | Carl Lerche <me@carllerche.com> | https://github.com/tokio-rs/slab |
@@ -428,7 +475,6 @@
 | tracing-log | 0.2.0 | Tokio Contributors <team@tokio.rs> | https://github.com/tokio-rs/tracing |
 | tracing-subscriber | 0.3.23 | Eliza Weisman <eliza@buoyant.io>\|David Barsky <me@davidbarsky.com>\|Tokio Contributors <team@tokio.rs> | https://github.com/tokio-rs/tracing |
 | try-lock | 0.2.5 | Sean McArthur <sean@seanmonstar.com> | https://github.com/seanmonstar/try-lock |
-| unsafe-libyaml | 0.2.11 | David Tolnay <dtolnay@gmail.com> | https://github.com/dtolnay/unsafe-libyaml |
 | urlencoding | 2.1.3 | Kornel <kornel@geekhood.net>\|Bertram Truong <b@bertramtruong.com> | https://github.com/kornelski/rust_urlencoding |
 | valuable | 0.1.1 | - | https://github.com/tokio-rs/valuable |
 | want | 0.3.1 | Sean McArthur <sean@seanmonstar.com> | https://github.com/seanmonstar/want |
@@ -482,7 +528,7 @@
 | winch-codegen | 43.0.2 | The Winch Project Developers | https://github.com/bytecodealliance/wasmtime |
 | winx | 0.36.4 | Jakub Konka <kubkon@jakubkonka.com>\|Dan Gohman <dev@sunfishcode.online> | https://github.com/sunfishcode/winx |
 
-### Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT(27件)
+### Apache-2.0 OR Apache-2.0 WITH LLVM-exception OR MIT(26件)
 
 | crate | version | author | repository |
 |---|---|---|---|
@@ -503,7 +549,6 @@
 | system-interface | 0.27.3 | Dan Gohman <dev@sunfishcode.online> | https://github.com/bytecodealliance/system-interface |
 | wasi | 0.11.1+wasi-snapshot-preview1 | The Cranelift Project Developers | https://github.com/bytecodealliance/wasi |
 | wasip2 | 1.0.4+wasi-0.2.12 | - | https://github.com/bytecodealliance/wasi-rs |
-| wasm-compose | 0.245.1 | Peter Huene <peter@huene.dev> | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-compose |
 | wasm-encoder | 0.245.1 | Nick Fitzgerald <fitzgen@gmail.com> | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-encoder |
 | wasm-encoder | 0.259.0 | Nick Fitzgerald <fitzgen@gmail.com> | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasm-encoder |
 | wasmparser | 0.245.1 | Yury Delendik <ydelendik@mozilla.com> | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wasmparser |
@@ -513,6 +558,31 @@
 | wat | 1.259.0 | Alex Crichton <alex@alexcrichton.com> | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wat |
 | wit-bindgen | 0.57.1 | Alex Crichton <alex@alexcrichton.com> | https://github.com/bytecodealliance/wit-bindgen |
 | wit-parser | 0.245.1 | Alex Crichton <alex@alexcrichton.com> | https://github.com/bytecodealliance/wasm-tools/tree/main/crates/wit-parser |
+
+### MIT OR Unlicense(20件)
+
+| crate | version | author | repository |
+|---|---|---|---|
+| aho-corasick | 1.1.5 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/aho-corasick |
+| byteorder | 1.5.0 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/byteorder |
+| byteorder-lite | 0.1.0 | - | https://github.com/image-rs/byteorder-lite |
+| jiff | 0.2.46 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| jiff | 1.1.1 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| jiff-core | 0.1.8 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| jiff-core | 1.1.1 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| jiff-static | 0.2.46 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| jiff-static | 1.1.1 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| jiff-tzdb | 0.1.10 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| jiff-tzdb | 1.0.0 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| jiff-tzdb-platform | 0.1.3 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| jiff-tzdb-platform | 1.0.0 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/jiff |
+| memchr | 2.8.3 | Andrew Gallant <jamslam@gmail.com>\|bluss | https://github.com/BurntSushi/memchr |
+| same-file | 1.0.6 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/same-file |
+| tantivy-fst | 0.5.0 | Andrew Gallant <jamslam@gmail.com> | https://github.com/quickwit-inc/fst |
+| termcolor | 1.4.1 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/termcolor |
+| utf8-ranges | 1.0.5 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/utf8-ranges |
+| walkdir | 2.5.0 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/walkdir |
+| winapi-util | 0.1.11 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/winapi-util |
 
 ### Unicode-3.0(18件)
 
@@ -537,12 +607,14 @@
 | zerovec | 0.11.8 | The ICU4X Project Developers | https://github.com/unicode-org/icu4x |
 | zerovec-derive | 0.11.6 | Manish Goregaokar <manishsmail@gmail.com> | https://github.com/unicode-org/icu4x |
 
-### BSD-3-Clause(11件)
+### BSD-3-Clause(13件)
 
 | crate | version | author | repository |
 |---|---|---|---|
 | alloc-no-stdlib | 2.0.4 | Daniel Reiter Horn <danielrh@dropbox.com> | https://github.com/dropbox/rust-alloc-no-stdlib |
 | alloc-stdlib | 0.2.4 | Daniel Reiter Horn <danielrh@dropbox.com> | https://github.com/dropbox/rust-alloc-no-stdlib |
+| curve25519-dalek | 5.1.1 | Isis Lovecruft <isis@patternsinthevoid.net>\|Henry de Valence <hdevalence@hdevalence.ca> | https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek |
+| ed25519-dalek | 3.0.0 | isis lovecruft <isis@patternsinthevoid.net>\|Tony Arcieri <bascule@gmail.com>\|Michael Rosenberg <michael@mrosenberg.pub> | https://github.com/dalek-cryptography/curve25519-dalek/tree/main/ed25519-dalek |
 | extism | 1.30.0 | The Extism Authors\|oss@extism.org | https://github.com/extism/extism |
 | extism-convert | 1.30.0 | The Extism Authors\|oss@extism.org | https://github.com/extism/extism |
 | extism-convert-macros | 1.30.0 | The Extism Authors\|oss@extism.org | https://github.com/extism/extism |
@@ -553,27 +625,11 @@
 | zstd-safe | 7.3.0 | Alexandre Bury <alexandre.bury@gmail.com> | https://github.com/gyscos/zstd-rs |
 | zstd-sys | 2.1.0+zstd.1.5.7 | Alexandre Bury <alexandre.bury@gmail.com> | https://github.com/gyscos/zstd-rs |
 
-### MIT OR Unlicense(10件)
-
-| crate | version | author | repository |
-|---|---|---|---|
-| aho-corasick | 1.1.5 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/aho-corasick |
-| byteorder | 1.5.0 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/byteorder |
-| byteorder-lite | 0.1.0 | - | https://github.com/image-rs/byteorder-lite |
-| memchr | 2.8.3 | Andrew Gallant <jamslam@gmail.com>\|bluss | https://github.com/BurntSushi/memchr |
-| same-file | 1.0.6 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/same-file |
-| tantivy-fst | 0.5.0 | Andrew Gallant <jamslam@gmail.com> | https://github.com/quickwit-inc/fst |
-| termcolor | 1.4.1 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/termcolor |
-| utf8-ranges | 1.0.5 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/utf8-ranges |
-| walkdir | 2.5.0 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/walkdir |
-| winapi-util | 0.1.11 | Andrew Gallant <jamslam@gmail.com> | https://github.com/BurntSushi/winapi-util |
-
-### Apache-2.0(8件)
+### Apache-2.0(7件)
 
 | crate | version | author | repository |
 |---|---|---|---|
 | datasketches | 0.5.0 | - | https://github.com/apache/datasketches-rust |
-| debugid | 0.8.0 | Sentry <hello@sentry.io> | https://github.com/getsentry/rust-debugid |
 | prost | 0.14.4 | Dan Burkert <dan@danburkert.com>\|Lucio Franco <luciofranco14@gmail.com>\|Casper Meijn <casper@meijn.net>\|Tokio Contributors <team@tokio.rs> | https://github.com/tokio-rs/prost |
 | prost-derive | 0.14.4 | Dan Burkert <dan@danburkert.com>\|Lucio Franco <luciofranco14@gmail.com>\|Casper Meijn <casper@meijn.net>\|Tokio Contributors <team@tokio.rs> | https://github.com/tokio-rs/prost |
 | sketches-ddsketch | 0.4.2 | Mike Heffner <mikeh@fesnel.com> | https://github.com/mheffner/rust-sketches-ddsketch |
@@ -620,14 +676,6 @@
 | zerocopy | 0.8.57 | - | https://github.com/google/zerocopy |
 | zerocopy-derive | 0.8.57 | - | https://github.com/google/zerocopy |
 
-### MPL-2.0+(3件)
-
-| crate | version | author | repository |
-|---|---|---|---|
-| bitmaps | 2.1.0 | Bodil Stokke <bodil@bodil.org> | https://github.com/bodil/bitmaps |
-| im-rc | 15.1.0 | Bodil Stokke <bodil@bodil.org> | https://github.com/bodil/im-rs |
-| sized-chunks | 0.6.5 | Bodil Stokke <bodil@bodil.org> | https://github.com/bodil/sized-chunks |
-
 ### (Apache-2.0 OR MIT) AND Unicode-3.0(2件)
 
 | crate | version | author | repository |
@@ -663,13 +711,6 @@
 | brotli | 8.0.4 | Daniel Reiter Horn <danielrh@dropbox.com>\|The Brotli Authors | https://github.com/dropbox/rust-brotli |
 | matchit | 0.8.4 | Ibraheem Ahmed <ibraheem@ibraheem.ca> | https://github.com/ibraheemdev/matchit |
 
-### BSD-3-Clause OR GPL-2.0(2件)
-
-| crate | version | author | repository |
-|---|---|---|---|
-| ittapi | 0.4.0 | Johnnie Birch <45402135+jlb6740@users.noreply.github.com>\|Benjamin Bouvier <public@benj.me> | https://github.com/intel/ittapi |
-| ittapi-sys | 0.4.0 | Johnnie Birch <45402135+jlb6740@users.noreply.github.com> | https://github.com/intel/ittapi |
-
 ### Zlib(2件)
 
 | crate | version | author | repository |
@@ -694,6 +735,12 @@
 | crate | version | author | repository |
 |---|---|---|---|
 | ring | 0.17.14 | - | https://github.com/briansmith/ring |
+
+### Apache-2.0 OR BSD-1-Clause OR MIT(1件)
+
+| crate | version | author | repository |
+|---|---|---|---|
+| fiat-crypto | 0.3.0 | Fiat Crypto library authors <jgross@mit.edu> | https://github.com/mit-plv/fiat-crypto |
 
 ### Apache-2.0 OR BSL-1.0(1件)
 
@@ -823,6 +870,12 @@ limitations under the License.
 (cargo-licenseの出力に単体識別子として出現しないため本文省略: Apache-2.0 WITH LLVM-exception)
 ```
 
+### BSD-1-Clause
+
+```
+(cargo-licenseの出力に単体識別子として出現しないため本文省略: BSD-1-Clause)
+```
+
 ### BSD-2-Clause
 
 ```
@@ -903,12 +956,6 @@ NO DATA PROVIDER SHALL HAVE ANY LIABILITY FOR ANY DIRECT, INDIRECT, INCIDENTAL, 
 5.3. "Data Recipient" means any person who receives Data directly or indirectly from a Data Provider and agrees to the terms of this agreement.
 
 5.4. "Results" means any outcome obtained by computational analysis of Data, including for example machine learning models and models' insights.
-```
-
-### GPL-2.0
-
-```
-(cargo-licenseの出力に単体識別子として出現しないため本文省略: GPL-2.0)
 ```
 
 ### ISC
@@ -1503,12 +1550,6 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
-```
-
-### MPL-2.0+
-
-```
-(cargo-licenseの出力に単体識別子として出現しないため本文省略: MPL-2.0+)
 ```
 
 ### Unicode-3.0

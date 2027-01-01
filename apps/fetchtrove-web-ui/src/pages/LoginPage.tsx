@@ -1,5 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { login, useAuthState } from '../authManager'
+import * as api from '../api'
+import { useSsoError, withoutSsoError } from '../sso'
+import type { SsoInfo } from '../types'
 import { buttonStyle, inputStyle } from '../styles'
 
 const ACCENT = 'var(--accent)'
@@ -13,11 +16,30 @@ export default function LoginPage() {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [sso, setSso] = useState<SsoInfo | null>(null)
+  const [ssoError, setSsoError] = useSsoError()
+
+  useEffect(() => {
+    // 取得できなくても、パスワードでのログインはできる。
+    api.getSsoInfo().then(setSso, () => {})
+  }, [])
+
+  const startSso = async () => {
+    setSubmitting(true)
+    setSsoError(null)
+    try {
+      window.location.assign(await api.startSso(false, withoutSsoError(window.location)))
+    } catch (e) {
+      setSsoError((e as Error).message)
+      setSubmitting(false)
+    }
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!username.trim() || !password || submitting) return
     setSubmitting(true)
+    setSsoError(null)
     try {
       await login(username.trim(), password)
     } catch {
@@ -72,7 +94,7 @@ export default function LoginPage() {
             style={{ ...inputStyle, width: '100%', boxSizing: 'border-box' }}
           />
         </label>
-        {error && <div style={{ color: 'var(--danger)', fontSize: 12 }}>{error}</div>}
+        {(ssoError ?? error) && <div role="alert" style={{ color: 'var(--danger)', fontSize: 12 }}>{ssoError ?? error}</div>}
         <button
           type="submit"
           disabled={submitting || !username.trim() || !password}
@@ -80,6 +102,18 @@ export default function LoginPage() {
         >
           {submitting ? 'ログイン中...' : 'ログイン'}
         </button>
+        {sso?.enabled && (
+          <>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 12, color: 'var(--text-tertiary)' }}>
+              <div style={{ flex: 1, borderTop: '1px solid var(--border)' }} />
+              または
+              <div style={{ flex: 1, borderTop: '1px solid var(--border)' }} />
+            </div>
+            <button type="button" onClick={startSso} disabled={submitting} style={buttonStyle}>
+              {sso.displayName}で続ける
+            </button>
+          </>
+        )}
       </form>
     </div>
   )

@@ -52,6 +52,28 @@ export interface CurrentUser {
   impersonatedBy: ImpersonatorInfo | null
 }
 
+/** ログイン画面に出すSSOの情報(`/api/auth/sso`)。 */
+export interface SsoInfo {
+  enabled: boolean
+  displayName: string
+}
+
+/** 自分のアカウントの、SSOとの連携の状態(`/api/account/sso`)。 */
+export interface AccountSso extends SsoInfo {
+  linked: boolean
+  linkedName: string | null
+}
+
+/** SSOの設定(`/api/admin/sso`)。クライアントシークレットの値は返らない。 */
+export interface SsoSettings extends SsoInfo {
+  issuer: string
+  clientId: string
+  hasClientSecret: boolean
+  autoCreate: boolean
+}
+
+export type UpdateSsoSettings = Omit<SsoSettings, 'hasClientSecret'> & { clientSecret?: string }
+
 /** 管理者向けユーザー一覧(`/api/admin/users`)に載る1アカウント分。 */
 export interface ManagedUser {
   id: string

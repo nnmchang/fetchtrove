@@ -38,6 +38,7 @@ mod router;
 mod secure_fs;
 mod session;
 mod settings;
+mod sso;
 mod state;
 mod task_runner;
 mod task_runtime;
@@ -456,6 +457,7 @@ async fn run() -> anyhow::Result<()> {
         tools,
         external_downloads: Arc::new(external_downloads::ExternalDownloads::new()),
         blocked_urls,
+        sso_pending: Arc::default(),
     };
     // 前回の起動中に途中で止まった削除・復元を、作品が動き始める前に片付ける。
     trash::settle_interrupted(&state).await?;

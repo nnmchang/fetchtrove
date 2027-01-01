@@ -53,6 +53,9 @@ use crate::handlers::series::{
     WorkSeriesDto,
 };
 use crate::handlers::setup::{CompleteSetupRequest, SetupInfoResponse};
+use crate::handlers::sso::{
+    AccountSsoDto, SsoInfoDto, SsoSettingsDto, StartSsoRequest, StartSsoResponse, UpdateSsoSettingsRequest,
+};
 use crate::handlers::tasks::{
     BulkCreateResult, BulkCreateTasksRequest, BulkCreateTasksResponse, BulkTaskItem, CreateTaskRequest,
     FetchTitleResponse, LibraryLoadDto, ProxyUsageDto, RetryItemRequest, RunOnceRequest, RunningTaskDto,
@@ -69,8 +72,8 @@ use crate::handlers::work::{PutViewerSettingsRequest, WorkDto, WorkPageDto};
 use crate::handlers::work_pages::{AppendFilesForm, AppendedFilesDto, EditPagesRequest, EditedPagesDto};
 use crate::handlers::{
     account, admin_library, admin_users, app_settings, attachments, auth, domain_settings, excluded_urls,
-    external_links, folders, imports, invites, library, logs, opds, plugins, series, setup, sites, task_events, tasks,
-    tools, trash, version, work, work_pages,
+    external_links, folders, imports, invites, library, logs, opds, plugins, series, setup, sites, sso, task_events,
+    tasks, tools, trash, version, work, work_pages,
 };
 use crate::library_rescan::LibraryRescanProgress;
 use crate::permissions::Permission;
@@ -97,6 +100,14 @@ use crate::worker::DownloadEvent;
         auth::logout,
         auth::me,
         auth::stop_impersonate,
+        sso::info,
+        sso::start,
+        sso::callback,
+        sso::account_status,
+        sso::link,
+        sso::unlink,
+        sso::get_settings,
+        sso::update_settings,
         account::change_password,
         account::set_theme,
         account::list_api_tokens,
@@ -208,6 +219,12 @@ use crate::worker::DownloadEvent;
         LoginRequest,
         MeResponse,
         ImpersonatorInfo,
+        SsoInfoDto,
+        StartSsoRequest,
+        StartSsoResponse,
+        AccountSsoDto,
+        SsoSettingsDto,
+        UpdateSsoSettingsRequest,
         ChangePasswordRequest,
         SetThemeRequest,
         ApiToken,

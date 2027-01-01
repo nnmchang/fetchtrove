@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import * as api from '../api'
 import { clearMustChangePassword, logout, useAuthState } from '../authManager'
 import DomainSettingsCard from '../components/DomainSettingsCard'
+import { AccountSsoCard, SsoSettingsCard } from '../components/SsoCards'
 import Modal from '../components/ui/Modal'
 import { buildTime, checkForUpdate, type UpdateCheckResult } from '../pwaUpdate'
 import {
@@ -82,9 +83,13 @@ export default function SettingsPage() {
 
       <ChangePasswordForm forcedNotice={user?.mustChangePassword ?? false} />
 
+      <AccountSsoCard />
+
       {user?.permissions.includes('api_access') && <ApiTokensCard />}
 
       {user?.permissions.includes('api_access') && <OpdsCard />}
+
+      {user?.isAdmin && <SsoSettingsCard />}
 
       {user?.permissions.includes('admin_settings') && <DownloadSettingsCard />}
 
